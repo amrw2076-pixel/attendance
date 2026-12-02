@@ -217,7 +217,7 @@ var ADMIN_EMAIL = "amrw2076@gmail.com"; // إيميلك (لازم يطابق ا�
     <div class="c sc"><b>مرتبك خلال الشهر</b><div class="ctr"><div class="note">المستحق المتوقع</div><div id="bigtot" class="bign"></div><div class="note">المرتب حتى الآن</div><div id="bignow" class="bign" style="font-size:24px"></div><div id="evn" class="note"></div></div><details><summary>تفاصيل المرتب</summary><table style="min-width:0"><tbody id="mt"></tbody></table></details><div class="note">الأرقام تقديرية وبتتحدث لحظياً، والغياب بيتحسب لحد امبارح.</div><button class="b s" id="psb" style="margin-top:8px">📄 تحميل كشف المرتب (PDF)</button> <span class="note">بيتاح بعد ما الإدارة تقفل الشهر، واختار «حفظ كـ PDF» من نافذة الطباعة</span></div>
     <div class="c sc"><b>الحضور والتأخير</b><table><thead><tr><th>التاريخ</th><th>حضور</th><th>انصراف</th><th>تأخير</th><th>إضافي (س)</th></tr></thead><tbody id="myl"></tbody></table></div>
     <div class="c sc"><b>السلف والمكافآت</b><table style="min-width:0"><thead><tr><th>النوع</th><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead><tbody id="myf"></tbody></table></div>
-    <div class="c"><b>طلب جديد</b><div class="g" style="margin-top:8px"><div><label>النوع</label><select id="rt"><option value="leave">إجازة</option><option value="perm">إذن بالساعات</option><option value="advance">سلفة</option></select></div><div><label>من تاريخ (للإجازة أو الإذن)</label><input id="rd1" type="date"></div><div><label>إلى تاريخ (للإجازة)</label><input id="rd2" type="date"></div><div><label>المبلغ (للسلفة)</label><input id="ra" type="number" min="0"></div><div><label>عدد الأقساط (للسلفة)</label><input id="ri" type="number" min="1" max="12" value="1"></div><div><label>ساعات الإذن (للإذن)</label><input id="rh" type="number" min="0.5" max="8" step="0.5"></div><div><label>ملاحظة</label><input id="rn"></div></div><div class="note" id="lvn"></div><button class="b" id="rq">إرسال الطلب</button></div>
+    <div class="c"><b>طلب جديد</b><div class="g" style="margin-top:8px"><div><label>النوع</label><select id="rt"><option value="leave">إجازة</option><option value="perm">إذن بالساعات</option><option value="abs">إذن غياب</option><option value="advance">سلفة</option></select></div><div><label>من تاريخ (للإجازة أو الإذن أو إذن الغياب)</label><input id="rd1" type="date"></div><div><label>إلى تاريخ (للإجازة أو إذن الغياب)</label><input id="rd2" type="date"></div><div><label>المبلغ (للسلفة)</label><input id="ra" type="number" min="0"></div><div><label>عدد الأقساط (للسلفة)</label><input id="ri" type="number" min="1" max="12" value="1"></div><div><label>ساعات الإذن (للإذن)</label><input id="rh" type="number" min="0.5" max="8" step="0.5"></div><div><label>ملاحظة</label><input id="rn"></div></div><div class="note" id="lvn"></div><div class="note">⚠️ الغياب من غير إذن غياب مقبول بيتخصم عنه 3 أيام. إذن الغياب المقبول بيتخصم عنه يوم واحد بس. التأخير: 5 أيام سماح في الشهر، ولو زادت عن كده بتتحسب كلها (حتى الخمسة الأولى).</div><button class="b" id="rq">إرسال الطلب</button></div>
     <div class="c sc"><b>طلباتي</b><table style="min-width:0"><thead><tr><th>النوع</th><th>التفاصيل</th><th>الحالة</th></tr></thead><tbody id="myr"></tbody></table></div>
   </div>
 
@@ -388,7 +388,7 @@ function drawBr(){
 function drawW(){mload($("wm").value);
   var m=$("wm").value||today().slice(0,7);
   var rows=WK.filter(function(w){return w.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:-1});
-  $("wal").innerHTML=rows.map(function(w){return"<tr><td>"+esc(w.d)+"</td><td>"+esc((U[w.uid]||{}).name||w.name)+"</td><td>"+TL[w.type]+"</td><td>"+(w.type==="maint"?"-":hpl(w.hp))+"</td><td>"+esc(w.qty)+"</td><td>"+(w.st==="pending"?"⏳":w.st==="rejected"?"مرفوض":r2(incOf(w,stg(w.uid))))+"</td><td>"+esc((w.cust?w.cust+" | ":"")+(w.note||""))+'</td><td>'+(w.st==="pending"?'<button class="b s" data-wa="'+w.id+'">اعتماد</button> <button class="b s" data-wr="'+w.id+'">رفض</button> ':"")+'<button class="b s" data-dw="'+w.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan="8">مفيش شغل مسجل في الشهر ده</td></tr>'
+  $("wal").innerHTML=rows.map(function(w){return"<tr><td>"+esc(w.d)+"</td><td>"+esc((U[w.uid]||{}).name||w.name)+"</td><td>"+TL[w.type]+"</td><td>"+(w.type==="maint"?"-":hpl(w.hp))+"</td><td>"+esc(w.qty)+"</td><td>"+(w.st==="pending"?"⏳":w.st==="rejected"?"مرفوض":r2(incM(w,stg(w.uid)))+incTag(w,stg(w.uid)))+"</td><td>"+esc((w.cust?w.cust+" | ":"")+(w.note||""))+'</td><td>'+(w.st==="pending"?'<button class="b s" data-wa="'+w.id+'">اعتماد</button> <button class="b s" data-wr="'+w.id+'">رفض</button> ':"")+'<button class="b s" data-dw="'+w.id+'">حذف</button></td></tr>'}).join("")||'<tr><td colspan="8">مفيش شغل مسجل في الشهر ده</td></tr>'
 }
 function drawMeX(id,m,P){
   var s=P.s,b=s.branch,br=b&&b!=="free"?BR[b]:null,role=s.role,has=isT(role)||role==="sales";
@@ -399,7 +399,7 @@ function drawMeX(id,m,P){
   if(wgRole!==role){wgRole=role;$("wkt").textContent=role==="sales"?"تسجيل المبيعات":"تسجيل الشغل (تركيب وصيانة)";
     $("wg").innerHTML=has?HP.map(function(k){return"<div><label>"+(role==="sales"?"مبيعات ":"تركيب ")+k[1]+' حصان</label><input type="number" min="0" step="1" inputmode="numeric" id="w_'+k[0]+'"></div>'}).join("")+(isT(role)?'<div><label>صيانة (عدد)</label><input type="number" min="0" step="1" inputmode="numeric" id="w_m"></div>':""):""}
   var L=WK.filter(function(w){return w.uid===id&&w.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:-1});
-  $("wl").innerHTML=L.map(function(w){return"<tr><td>"+esc(w.d)+"</td><td>"+TL[w.type]+"</td><td>"+(w.type==="maint"?"-":hpl(w.hp))+"</td><td>"+esc(w.qty)+'</td><td class="pos">'+(w.st==="pending"?"⏳ بانتظار الاعتماد":w.st==="rejected"?"مرفوض":r2(incOf(w,s)))+"</td></tr>"}).join("")||'<tr><td colspan="5">مفيش شغل مسجل</td></tr>'
+  $("wl").innerHTML=L.map(function(w){return"<tr><td>"+esc(w.d)+"</td><td>"+TL[w.type]+"</td><td>"+(w.type==="maint"?"-":hpl(w.hp))+"</td><td>"+esc(w.qty)+'</td><td class="pos">'+(w.st==="pending"?"⏳ بانتظار الاعتماد":w.st==="rejected"?"مرفوض":r2(incM(w,s))+incTag(w,s))+"</td></tr>"}).join("")||'<tr><td colspan="5">مفيش شغل مسجل</td></tr>'
 }
 
 /* ===== الموظف ===== */
@@ -456,9 +456,9 @@ function startEmp(){
     if(!cu)return alert("اكتب اسم العميل");if(!n)return alert("اكتب عدد في خانة واحدة على الأقل (لحد 200)");
     b.commit().then(function(){document.querySelectorAll("#wg input").forEach(function(i){i.value=""});$("wn").value="";$("wc").value="";alert("اتسجل وبانتظار اعتماد الإدارة، وبعدها بيتحسب على مرتبك")}).catch(function(e){alert("تعذر التسجيل: "+e.message)})};
   $("rq").onclick=function(){var t=$("rt").value,a=+$("ra").value,d1=$("rd1").value,d2=$("rd2").value||d1;
-    if(t==="leave"&&!d1)return alert("اختار تاريخ الإجازة");if(t==="perm"&&(!d1||!(+$("rh").value>0&&+$("rh").value<=8)))return alert("اختار تاريخ الإذن وعدد الساعات (لحد 8)");
+    if(t==="leave"&&!d1)return alert("اختار تاريخ الإجازة");if(t==="abs"&&!d1)return alert("اختار تاريخ الغياب");if(t==="perm"&&(!d1||!(+$("rh").value>0&&+$("rh").value<=8)))return alert("اختار تاريخ الإذن وعدد الساعات (لحد 8)");
     if(t==="advance"&&!(a>0))return alert("اكتب مبلغ السلفة");if(t==="advance"&&stg(id).net&&a>stg(id).net/2)return alert("الحد الأقصى للسلفة نص المرتب ("+stg(id).net/2+" ج)");
-    db.collection("requests").add({uid:id,name:(U[id]||{}).name||me.email,type:t,d1:t==="advance"?"":d1,d2:t==="leave"?d2:t==="perm"?d1:"",hrs:t==="perm"?+$("rh").value:0,amount:t==="advance"?a:0,inst:t==="advance"?Math.min(12,Math.max(1,Math.floor(+$("ri").value||1))):1,note:$("rn").value.trim(),status:"pending",created:today()}).then(function(){$("ra").value="";$("rn").value="";alert("اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)})};
+    db.collection("requests").add({uid:id,name:(U[id]||{}).name||me.email,type:t,d1:t==="advance"?"":d1,d2:(t==="leave"||t==="abs")?d2:t==="perm"?d1:"",hrs:t==="perm"?+$("rh").value:0,amount:t==="advance"?a:0,inst:t==="advance"?Math.min(12,Math.max(1,Math.floor(+$("ri").value||1))):1,note:$("rn").value.trim(),status:"pending",created:today()}).then(function(){$("ra").value="";$("rn").value="";alert("اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)})};
   $("mm").onchange=drawMe;$("mm").value=today().slice(0,7);empExtra(id);
 }
 var SL={pending:"قيد المراجعة",approved:"مقبول",rejected:"مرفوض"};
@@ -467,14 +467,14 @@ function drawMe(){mload($("mm").value);
   $("ci").disabled=!!t;$("co").disabled=!t||!!t.o||!!t.leave;
   $("st").textContent=!t?"لسه ماسجلتش حضور النهارده":t.leave?"النهارده إجازة":!t.o?"حضورك مسجل الساعة "+t.i:"اتسجل حضورك "+t.i+" وانصرافك "+t.o;
   $("mn").textContent=CL[m]?"🔒 الشهر مقفول والأرقام نهائية":P.s.net?"":"الإدارة لسه ماحددتش مرتبك";
-  var R=[["الصافي الأساسي",P.s.net,""],["الإضافي ("+r2(P.otH)+" ساعة)",P.op,"+"],["حوافز ("+P.cnt+")",P.inc,"+"],["مكافآت",P.bon,"+"],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0,"+"],["خصم التأخير والانصراف المبكر ("+hm(P.lm)+")",P.ld,"-"],["خصم الغياب ("+P.ab+" يوم)",P.ad,"-"],["خصومات ثابتة",P.s.d,"-"],["سلف",P.adv-(P.pn||0),"-"],["جزاءات",P.pn||0,"-"]];
+  var R=[["الصافي الأساسي",P.s.net,""],["الإضافي ("+r2(P.otH)+" ساعة)",P.op,"+"],["حوافز ("+P.cnt+")",P.inc,"+"],["مكافآت",P.bon,"+"],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0,"+"],["خصم التأخير والانصراف المبكر ("+hm(P.lm)+lateNote(P)+")",P.ld,"-"],["خصم الغياب ("+P.ab+" يوم"+absNote(P)+")",P.ad,"-"],["خصومات ثابتة",P.s.d,"-"],["سلف",P.adv-(P.pn||0),"-"],["جزاءات",P.pn||0,"-"]];
   $("mt").innerHTML=R.map(function(r){return"<tr><td>"+r[0]+'</td><td class="'+(r[1]&&r[2]=="-"?"neg":r[1]&&r[2]=="+"?"pos":"")+'">'+(r[1]&&r[2]?r[2]+" ":"")+money(r[1])+"</td></tr>"}).join("")+"<tr><td><b>المستحق المتوقع</b></td><td><b>"+money(P.tot)+"</b></td></tr>";$("bigtot").textContent=money(P.tot);$("bignow").textContent=money(accr(P,m));heroU();var ev=EV[m+"_"+id],tg=P.s.tb>0&&P.dy!=null?" · التارجت: "+(P.s.tw?P.cnt+"/"+P.s.tw+" شغل ":"")+(P.s.ta?P.dy+"/"+P.s.ta+" يوم ":"")+(P.tg?"✓ اتحقق":""):"";$("evn").textContent=(ev?"تقييمك: "+ev.score+"/10"+(ev.note?" — "+ev.note:""):"")+tg+(P.s.role==="sales"&&P.ach!=null?(P.s.tt>0?" · تحقيق التارجت "+P.cnt+"/"+P.s.tt+" جهاز ("+Math.round(P.ach)+"%) — الحد الأدنى "+P.s.thr+"% والصرف الكامل من "+P.s.hi+"%":""):"");
   var rows=AT.filter(function(a){return a.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:-1});
   $("myl").innerHTML=rows.map(function(a){var c=calc(a,P.s);return"<tr><td>"+esc(a.d)+"</td><td>"+esc(a.leave?"إجازة":a.i)+"</td><td>"+esc(a.o||"-")+"</td><td>"+(c.late?hm(c.late):"0")+(c.early>30&&!a.ex?" | مبكر "+hm(c.early):"")+"</td><td>"+(c.ot?r2(c.ot):"0")+"</td></tr>"}).join("")||'<tr><td colspan="5">مفيش تسجيلات</td></tr>';
   drawMeX(id,m,P);if(typeof drawEN==="function")drawEN();
   var inM=function(x){return x.d.slice(0,7)===m},F=ADV.filter(function(x){return advPart(x,m)>0}).map(function(x){return{l:x.inst>1?"سلفة (قسط "+(ym(m)-ym(x.d)+1)+"/"+x.inst+")":"سلفة",x:Object.assign({},x,{amount:r2(advPart(x,m))})}}).concat(BON.filter(inM).map(function(x){return{l:"مكافأة",x:x}})).concat(PEN.filter(inM).map(function(x){return{l:"جزاء",x:x}})).sort(function(a,b){return a.x.d<b.x.d?1:-1});
   $("myf").innerHTML=F.map(function(o){return"<tr><td>"+o.l+"</td><td>"+esc(o.x.d)+"</td><td>"+o.x.amount+"</td><td>"+esc(o.x.note)+"</td></tr>"}).join("")||'<tr><td colspan="4">مفيش سلف أو مكافآت</td></tr>';
-  $("myr").innerHTML=REQ.slice().sort(function(a,b){return a.created<b.created?1:-1}).map(function(r){return"<tr><td>"+(r.type==="leave"?"إجازة":r.type==="perm"?"إذن "+r.hrs+" س"+(r.pos==="start"?" (أول اليوم)":r.pos==="end"?" (آخر اليوم)":""):"سلفة")+"</td><td>"+(r.type!=="advance"?esc(r.d1)+(r.type==="perm"?"":" ← "+esc(r.d2)):r.amount)+"</td><td>"+SL[r.status]+"</td></tr>"}).join("")||'<tr><td colspan="3">مفيش طلبات</td></tr>'
+  $("myr").innerHTML=REQ.slice().sort(function(a,b){return a.created<b.created?1:-1}).map(function(r){return"<tr><td>"+(r.type==="leave"?"إجازة":r.type==="abs"?"إذن غياب":r.type==="perm"?"إذن "+r.hrs+" س"+(r.pos==="start"?" (أول اليوم)":r.pos==="end"?" (آخر اليوم)":""):"سلفة")+"</td><td>"+(r.type!=="advance"?esc(r.d1)+(r.type==="perm"?"":" ← "+esc(r.d2)):r.amount)+"</td><td>"+SL[r.status]+"</td></tr>"}).join("")||'<tr><td colspan="3">مفيش طلبات</td></tr>'
 }
 
 /* ===== الأدمن ===== */
@@ -512,12 +512,12 @@ function drawAll(){drawE();drawA();drawP();drawF();drawReq();drawAdm();drawBr();
 function stg(uid){var s=ST[uid]||{};return{net:+s.net||0,h:+s.hours||8,t:s.start||"09:00",d:+s.ded||0,off:s.off==null?5:+s.off,role:s.role||"other",jt:s.jt||"",branch:s.branch||"",instv:s.instv||{},maintv:+s.maintv||0,sp:s.sp||{},lb:s.lb==null?21:+s.lb,otm:s.otm==null?2:(+s.otm||2),tw:+s.tw||0,ta:+s.ta||0,tb:+s.tb||0,sv:s.sv||{},tt:+s.tt||0,thr:+s.thr||0,hi:s.hi==null?100:(+s.hi||100),shd:s.shd||{},mt:s.mt||{},flex:!!s.flex,fmax:s.fmax||"",fld:!!s.fld,fmx:+s.fmx||0,wfh:!!s.wfh,rr:!!s.rr,vt:+s.vt||0}}
 function earlyFrac(e){return e<=30?0:e<=60?0.25:e<=90?0.5:1}
 function calc(a,s){
-  if(a.leave)return{late:0,early:0,frac:0,w:0,ot:0};s=sD(s,a.d);
+  if(a.leave)return{late:0,early:0,frac:0,lf:0,ef:0,w:0,ot:0};s=sD(s,a.d);
   /* دوام بالساعات: مفيش ميعاد ثابت، الانصراف المتوقع = وقت الحضور + الساعات، والتأخير بس لو فيه «أقصى ميعاد للحضور» */
   var fx=!!(s.flex&&a.i),late=a.i?Math.max(0,mins(a.i)-mins(fx?(s.fmax||a.i):s.t)):0,w=0,early=0,end=(fx?mins(a.i):mins(s.t))+Math.round(s.h*60);
   if(a.i&&a.o){w=(mins(a.o)-mins(a.i))/60;if(w<0)w+=24;if(fx){var oo=mins(a.o);if(oo<mins(a.i))oo+=1440;early=Math.max(0,end-oo)}else if(mins(a.o)>=mins(a.i)&&end<=1440)early=Math.max(0,end-mins(a.o))}
-  if(a.d&&(new Date(a.d+"T00:00:00").getDay()===s.off||HOL[a.d]))return{late:0,early:0,frac:0,w:w,ot:w};
-  var pm=PM[a.uid+"_"+a.d];if(pm&&pm.pos){var al=Math.round((+pm.hrs||0)*60);if(pm.pos==="start")late=Math.max(0,late-al);else early=Math.max(0,early-al)}return{late:late,early:early,frac:(a.ex||(pm&&!pm.pos))?0:Math.min(1,lateFrac(late)+earlyFrac(early)),w:w,ot:Math.max(0,w-s.h)}
+  if(a.d&&(new Date(a.d+"T00:00:00").getDay()===s.off||HOL[a.d]))return{late:0,early:0,frac:0,lf:0,ef:0,w:w,ot:w};
+  var pm=PM[a.uid+"_"+a.d];if(pm&&pm.pos){var al=Math.round((+pm.hrs||0)*60);if(pm.pos==="start")late=Math.max(0,late-al);else early=Math.max(0,early-al)}var ex0=!!(a.ex||(pm&&!pm.pos)),lf=ex0?0:lateFrac(late),ef=ex0?0:earlyFrac(early);return{late:late,early:early,frac:Math.min(1,lf+ef),lf:lf,ef:ef,w:w,ot:Math.max(0,w-s.h)}
 }
 function rs(){PM={};EV={};DVS={};UL=0;MS={};MD={};MC={};LV=[];MQ=null;TD=null;EF=0;unsubs.forEach(function(f){f()});unsubs=[];U={};ST={};AT=[];ADV=[];BON=[];REQ=[];ADMS=[];BR={};WK=[];wgRole=null;AN=[];RD={};RA=[];HOL={};AN1={};AN2={};CL={};PS={};PEN=[]}
 function ids(){var m={};ADMS.forEach(function(a){m[a.id]=a});var pe=ADMIN_EMAIL.toLowerCase();return Object.keys(U).filter(function(i){if(U[i].deleted||U[i].pending)return false;var e=(U[i].email||"").toLowerCase(),a=m[e];if(e===pe)return !!(a&&a.emp);return a?!!a.emp:true})}
@@ -546,20 +546,31 @@ function drawA(){mloadR($("ff").value,$("ft2").value);
     return hd+rowH(a)}).join("")}).join("")||'<tr><td colspan="9">'+($("ff").value===today()&&$("ft2").value===today()?"لسه محدش سجّل حضور النهارده":"مفيش تسجيلات في المدة دي")+"</td></tr>"
 }
 var PR=[];
-function absDays(id,s,m){
-  var u=U[id]||{},y=new Date();y.setDate(y.getDate()-1);var ys=ymd(y),have={},n=0;
+var ABS_PEN=3,LATE_FREE=5,DBL_AT=5;
+/* الغياب: يوم بدون تسجيل حضور ولا إجازة ولا عطلة. بدون إذن = خصم ABS_PEN أيام، وبإذن غياب مقبول = يوم واحد */
+function absInfo(id,s,m){
+  var u=U[id]||{},y=new Date();y.setDate(y.getDate()-1);var ys=ymd(y),have={},n=0,w=0,un=0;
   AT.forEach(function(a){if(a.uid===id)have[a.d]=1});
   var d=new Date(m+"-01T00:00:00");
   while(true){var k=ymd(d);if(k.slice(0,7)!==m||k>ys)break;
-    if(k>=(((ST[id]||{}).hire||"")>(u.created||"")?(ST[id]||{}).hire:(u.created||""))&&d.getDay()!==s.off&&!HOL[k]&&!have[k])n++;d.setDate(d.getDate()+1)}
-  return n
+    if(k>=(((ST[id]||{}).hire||"")>(u.created||"")?(ST[id]||{}).hire:(u.created||""))&&d.getDay()!==s.off&&!HOL[k]&&!have[k]){n++;var pa=PM[id+"_"+k];if(pa&&pa.pos==="abs")w+=1;else{w+=ABS_PEN;un++}}d.setDate(d.getDate()+1)}
+  return{n:n,w:w,u:un}
 }
+function absDays(id,s,m){return absInfo(id,s,m).n}
+/* عمولة التركيب للفني والمساعد: 5 أجهزة فأكتر في يوم واحد = ضعف عمولة كل تركيبات اليوم ده (بأثر رجعي) */
+function dblDay(uid,d,s){if(!isT(s.role))return false;var n=0;WK.forEach(function(w){if(w.uid===uid&&w.d===d&&w.type==="inst"&&(w.st||"approved")==="approved")n+=(+w.qty||0)});return n>=DBL_AT}
+function isDbl(w,s){return w.type==="inst"&&(w.st||"approved")==="approved"&&dblDay(w.uid,w.d,s)}
+function incM(w,s){return incOf(w,s)*(isDbl(w,s)?2:1)}
+function incTag(w,s){return isDbl(w,s)?" ×2":""}
+function lateNote(P){return P.ln!=null?" | أيام تأخير: "+P.ln+(P.ln>LATE_FREE?" (عدّت "+LATE_FREE+" سماح فاتحسبت كلها)":" من "+LATE_FREE+" سماح"):""}
+function absNote(P){return P.ua?" | منها "+P.ua+" بدون إذن × "+ABS_PEN:""}
 function sumL(L,id,m){return L.filter(function(x){return x.uid===id&&x.d.slice(0,7)===m}).reduce(function(t,x){return t+(+x.amount||0)},0)}
 function payCalc0(id,m){var z=PS[id+"_"+m];if(z)return{s:Object.assign(stg(id),{net:z.net,d:z.ded}),otH:z.otH,op:z.op,lm:z.lm,ld:z.ld,ab:z.ab,ad:z.ad,adv:z.adv,pn:z.pn||0,att:z.att||0,bon:z.bon,inc:z.inc,cnt:z.cnt,tot:z.tot};
-  var s=stg(id),day=s.net/30,hr=day/s.h,ot=0,ld=0,lm=0;
-  AT.forEach(function(a){if(a.uid!==id||a.d.slice(0,7)!==m)return;var c=calc(a,s);ot+=c.ot;ld+=c.frac*day;lm+=c.frac?c.late+c.early:0});
-  var ab=absDays(id,s,m),adv=sumA(ADV,id,m)+sumL(PEN,id,m),bon=sumL(BON,id,m),op=ot*s.otm*hr,ad=ab*day,inc=0,cnt=0;WK.forEach(function(w){if(w.uid===id&&w.d.slice(0,7)===m&&(w.st||"approved")==="approved"){inc+=incOf(w,s);cnt+=(+w.qty||0)}});
-  var ach=0;if(s.role==="sales"&&s.tt>0){ach=cnt/s.tt*100;inc=ach<s.thr?0:ach>=s.hi?inc:inc*Math.min(ach,100)/100}var dy=AT.filter(function(a){return a.uid===id&&a.d.slice(0,7)===m&&!a.leave}).length,tg=tgt(s,cnt,dy);bon+=tg;return{s:s,otH:ot,op:op,lm:lm,ld:ld,ab:ab,ad:ad,adv:adv,bon:bon,inc:inc,cnt:cnt,dy:dy,tg:tg,ach:ach,tot:s.net+op+inc+bon-ld-ad-s.d-adv}
+  var s=stg(id),day=s.net/30,hr=day/s.h,ot=0,ld=0,lm=0,lateN=0,CR=[];
+  AT.forEach(function(a){if(a.uid!==id||a.d.slice(0,7)!==m)return;var c=calc(a,s);ot+=c.ot;if(c.lf>0)lateN++;CR.push(c)});
+  var lateOn=lateN>LATE_FREE;CR.forEach(function(c){var f=lateOn?c.frac:Math.min(1,c.ef||0);ld+=f*day;lm+=f?(lateOn?c.late:0)+c.early:0});
+  var AI=absInfo(id,s,m),ab=AI.n,adv=sumA(ADV,id,m)+sumL(PEN,id,m),bon=sumL(BON,id,m),op=ot*s.otm*hr,ad=AI.w*day,inc=0,cnt=0;WK.forEach(function(w){if(w.uid===id&&w.d.slice(0,7)===m&&(w.st||"approved")==="approved"){inc+=incM(w,s);cnt+=(+w.qty||0)}});
+  var ach=0;if(s.role==="sales"&&s.tt>0){ach=cnt/s.tt*100;inc=ach<s.thr?0:ach>=s.hi?inc:inc*Math.min(ach,100)/100}var dy=AT.filter(function(a){return a.uid===id&&a.d.slice(0,7)===m&&!a.leave}).length,tg=tgt(s,cnt,dy);bon+=tg;return{s:s,otH:ot,op:op,lm:lm,ld:ld,ln:lateN,ua:AI.u,ab:ab,ad:ad,adv:adv,bon:bon,inc:inc,cnt:cnt,dy:dy,tg:tg,ach:ach,tot:s.net+op+inc+bon-ld-ad-s.d-adv}
 }
 function recSum(st,m,t){return(st.rec||[]).filter(function(r){return r.t===t&&(!r.f||r.f<=m)&&(!r.e||r.e>=m)}).reduce(function(a,r){return a+(+r.a||0)},0)}
 function payCalc(id,m){
@@ -599,7 +610,7 @@ function drawReq(){
   var pend=REQ.filter(function(r){return r.status==="pending"}).length;
   document.querySelector('[data-t="a5"]').textContent="الطلبات"+(pend?" ("+pend+")":"");
   $("rl").innerHTML=REQ.slice().sort(function(a,b){return(a.status==="pending"?0:1)-(b.status==="pending"?0:1)||(a.created<b.created?1:-1)}).map(function(r){
-    return"<tr><td>"+esc(r.name)+"</td><td>"+(r.type==="leave"?"إجازة":r.type==="perm"?"إذن "+r.hrs+" س"+(r.pos==="start"?" (أول اليوم)":r.pos==="end"?" (آخر اليوم)":""):"سلفة")+"</td><td>"+(r.type!=="advance"?esc(r.d1)+(r.type==="perm"?"":" ← "+esc(r.d2)):r.amount+(r.inst>1?" على "+r.inst+" أقساط":""))+"</td><td>"+esc(r.note)+"</td><td>"+SL[r.status]+"</td><td>"+(r.status==="pending"?'<button class="b s" data-ap="'+r.id+'">قبول</button> <button class="b s" data-rj="'+r.id+'">رفض</button>':"")+"</td></tr>"}).join("")||'<tr><td colspan="6">مفيش طلبات</td></tr>'
+    return"<tr><td>"+esc(r.name)+"</td><td>"+(r.type==="leave"?"إجازة":r.type==="abs"?"إذن غياب":r.type==="perm"?"إذن "+r.hrs+" س"+(r.pos==="start"?" (أول اليوم)":r.pos==="end"?" (آخر اليوم)":""):"سلفة")+"</td><td>"+(r.type!=="advance"?esc(r.d1)+(r.type==="perm"?"":" ← "+esc(r.d2)):r.amount+(r.inst>1?" على "+r.inst+" أقساط":""))+"</td><td>"+esc(r.note)+"</td><td>"+SL[r.status]+"</td><td>"+(r.status==="pending"?'<button class="b s" data-ap="'+r.id+'">قبول</button> <button class="b s" data-rj="'+r.id+'">رفض</button>':"")+"</td></tr>"}).join("")||'<tr><td colspan="6">مفيش طلبات</td></tr>'
 }
 function approve(rid){
   var r=REQ.filter(function(q){return q.id===rid})[0],b=db.batch();
@@ -607,13 +618,14 @@ function approve(rid){
     while(ymd(d)<=e&&n<31){var k=ymd(d);
       if(!AT.some(function(a){return a.uid===r.uid&&a.d===k&&!a.leave}))b.set(db.collection("att").doc(r.uid+"_"+k),{uid:r.uid,name:r.name,d:k,i:"",o:"",leave:true});
       d.setDate(d.getDate()+1);n++}}
+  else if(r.type==="abs"){var d3=new Date(r.d1+"T00:00:00"),e3=r.d2||r.d1,n3=0;while(ymd(d3)<=e3&&n3<31){var k3=ymd(d3);if(!PM[r.uid+"_"+k3])b.set(db.collection("perms").doc(r.uid+"_"+k3),{uid:r.uid,name:r.name,d:k3,hrs:0,pos:"abs"});d3.setDate(d3.getDate()+1);n3++}}
   else if(r.type==="perm")b.set(db.collection("perms").doc(r.uid+"_"+r.d1),{uid:r.uid,name:r.name,d:r.d1,hrs:+r.hrs||0,pos:r.pos||""});else b.set(db.collection("advances").doc(),{uid:r.uid,name:r.name,amount:+r.amount,d:today(),note:"طلب سلفة",inst:r.inst||1});
   b.update(db.collection("requests").doc(rid),{status:"approved"});
   b.commit().catch(function(e){alert("تعذر التنفيذ: "+e.message)})
 }
 function slip(id,m){
   var P=payCalc(id,m),u=U[id]||{};
-  var R=[[P.s.f&&P.s.f<1?"الصافي الأساسي (نسبة وتناسب "+Math.round(P.s.f*30)+" يوم من 30)":"الصافي الأساسي",P.s.net],["الإضافي ("+r2(P.otH)+" ساعة × "+P.s.otm+")",P.op],["حوافز ("+P.cnt+" جهاز/صيانة)",P.inc],["مكافآت",P.bon],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0],["خصم التأخير والانصراف المبكر ("+hm(P.lm)+")",-P.ld],["الغياب ("+P.ab+" يوم)",-P.ad],["خصومات ثابتة",-P.s.d],["سلف",-(P.adv-(P.pn||0))],["جزاءات",-(P.pn||0)]];
+  var R=[[P.s.f&&P.s.f<1?"الصافي الأساسي (نسبة وتناسب "+Math.round(P.s.f*30)+" يوم من 30)":"الصافي الأساسي",P.s.net],["الإضافي ("+r2(P.otH)+" ساعة × "+P.s.otm+")",P.op],["حوافز ("+P.cnt+" جهاز/صيانة)",P.inc],["مكافآت",P.bon],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0],["خصم التأخير والانصراف المبكر ("+hm(P.lm)+lateNote(P)+")",-P.ld],["الغياب ("+P.ab+" يوم"+absNote(P)+")",-P.ad],["خصومات ثابتة",-P.s.d],["سلف",-(P.adv-(P.pn||0))],["جزاءات",-(P.pn||0)]];
   return'<div class="slip"><div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #163b69;padding-bottom:10px;margin-bottom:10px"><img src="'+$("lg").src+'" style="width:64px;height:64px;object-fit:contain"><div><b style="font-size:20px;color:#163b69">توكيلات محمد فكري</b><br><span>لتجارة وتوزيع التكييف</span></div></div><h2>شيت مرتب شهر '+esc(m)+"</h2><p>الموظف: <b>"+esc(u.name)+"</b>"+((P.s.jt||ROLES[P.s.role])?" — "+(P.s.jt||ROLES[P.s.role]):"")+"</p><table>"+R.map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r2(r[1])+"</td></tr>"}).join("")+"<tr><td><b>صافي المستحق</b></td><td><b>"+r2(P.tot)+"</b></td></tr></table><p>توقيع الموظف: ____________ &nbsp;&nbsp;&nbsp; توقيع المحاسب: ____________</p></div>"
 }
 function printSlips(L,m){$("ps").innerHTML=L.map(function(i){return slip(i,m)}).join("");document.body.classList.add("pr");window.print();document.body.classList.remove("pr")}
@@ -621,8 +633,8 @@ document.addEventListener("click",function(ev){
   var x=ev.target.dataset;if(!x)return;
   if(x.pr)printSlips([x.pr],$("pm").value);
   if(x.dl&&confirm("حذف الأدمن ده؟"))db.collection("admins").doc(x.dl).delete().then(function(){db.collection("directory").doc(x.dl).delete().catch(NO);AUD("حذف أدمن",null,x.dl)});
-  if(x.ap&&lvOk(x.ap)){approve(x.ap);var rq=REQ.filter(function(q){return q.id===x.ap})[0]||{};notify(rq.uid,"✅ تم قبول طلبك",rq.type==="advance"?"سلفة "+rq.amount:rq.type==="perm"?"إذن "+rq.d1:"إجازة "+rq.d1+" ← "+rq.d2);AUD("قبول طلب",rq.uid,rq.type==="advance"?"سلفة "+rq.amount:rq.type==="perm"?"إذن "+rq.d1:"إجازة "+rq.d1+" ← "+rq.d2)}
-  if(x.rj){db.collection("requests").doc(x.rj).update({status:"rejected"});var rr=REQ.filter(function(q){return q.id===x.rj})[0]||{};notify(rr.uid,"✖️ تم رفض طلبك",rr.type==="advance"?"سلفة "+rr.amount:rr.type==="perm"?"إذن "+rr.d1:"إجازة "+rr.d1+" ← "+rr.d2);AUD("رفض طلب",rr.uid,rr.type==="advance"?"سلفة "+rr.amount:rr.type==="perm"?"إذن "+rr.d1:"إجازة "+rr.d1+" ← "+rr.d2)}
+  if(x.ap&&lvOk(x.ap)){approve(x.ap);var rq=REQ.filter(function(q){return q.id===x.ap})[0]||{};notify(rq.uid,"✅ تم قبول طلبك",rq.type==="advance"?"سلفة "+rq.amount:rq.type==="perm"?"إذن "+rq.d1:rq.type==="abs"?"إذن غياب "+rq.d1+" ← "+rq.d2:"إجازة "+rq.d1+" ← "+rq.d2);AUD("قبول طلب",rq.uid,rq.type==="advance"?"سلفة "+rq.amount:rq.type==="perm"?"إذن "+rq.d1:rq.type==="abs"?"إذن غياب "+rq.d1+" ← "+rq.d2:"إجازة "+rq.d1+" ← "+rq.d2)}
+  if(x.rj){db.collection("requests").doc(x.rj).update({status:"rejected"});var rr=REQ.filter(function(q){return q.id===x.rj})[0]||{};notify(rr.uid,"✖️ تم رفض طلبك",rr.type==="advance"?"سلفة "+rr.amount:rr.type==="perm"?"إذن "+rr.d1:rr.type==="abs"?"إذن غياب "+rr.d1+" ← "+rr.d2:"إجازة "+rr.d1+" ← "+rr.d2);AUD("رفض طلب",rr.uid,rr.type==="advance"?"سلفة "+rr.amount:rr.type==="perm"?"إذن "+rr.d1:rr.type==="abs"?"إذن غياب "+rr.d1+" ← "+rr.d2:"إجازة "+rr.d1+" ← "+rr.d2)}
   if(x.df&&confirm("حذف؟")){var q=x.df.split("/"),z=ADV.concat(BON,PEN).filter(function(y){return y.id===q[1]})[0]||{};db.collection(q[0]).doc(q[1]).delete().then(function(){AUD("حذف "+PN[q[0]],z.uid,z.amount+" | "+z.d)})}
   if(x.sv){db.collection("settings").doc(x.sv).set({net:+$("n_"+x.sv).value||0,hours:+$("h_"+x.sv).value||8,start:$("t_"+x.sv).value||"09:00",ded:+$("d_"+x.sv).value||0,off:+$("o_"+x.sv).value,role:$("ro_"+x.sv).value,jt:($("jt_"+x.sv).value||"").trim().slice(0,40),branch:$("br_"+x.sv).value,lb:$("lb_"+x.sv).value===""?21:+$("lb_"+x.sv).value,otm:Math.max(1,+$("om_"+x.sv).value||2)},{merge:true}).then(function(){ev.target.textContent="اتحفظ ✓";AUD("تعديل بيانات موظف",x.sv,"الصافي "+$("n_"+x.sv).value+" | ساعات "+$("h_"+x.sv).value+" | بداية "+$("t_"+x.sv).value+" | خصومات "+$("d_"+x.sv).value)})}
   if(x.ic)openInc(x.ic);
@@ -832,11 +844,11 @@ function pfAtt(id,s){var m=pfM,n=AT.filter(function(a){return a.uid===id&&a.d.sl
 function drawPf(f){var id=pfId;if(!id)return;mload(pfM);var fo=document.activeElement;if(!f&&$("pf").contains(fo)&&fo.tagName!=="BUTTON")return;
   var u=U[id]||{},m=pfM,P=payCalc(id,m),s=P.s,ev=EV[m+"_"+id]||{},inM=function(x){return x.uid===id&&x.d.slice(0,7)===m};
   var T=function(r,e){return'<div class="sc"><table style="min-width:0">'+(e?"<thead><tr>"+e.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr></thead>":"")+"<tbody>"+(r.length?r.map(function(x){return"<tr>"+x.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join(""):'<tr><td colspan="9">مفيش</td></tr>')+"</tbody></table></div>"},B=function(t){return'<div style="margin-top:14px"><b>'+t+"</b></div>"};
-  var S=[["الصافي الأساسي",s.net],["إضافي ("+r2(P.otH)+" س × "+s.otm+")",P.op],["حوافز ("+P.cnt+")",P.inc],["مكافآت"+(P.tg?" (منها تارجت "+P.tg+")":""),P.bon],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0],["خصم التأخير والانصراف المبكر",-P.ld],["الغياب ("+P.ab+" يوم)",-P.ad],["خصومات ثابتة",-s.d],["سلف",-(P.adv-(P.pn||0))],["جزاءات",-(P.pn||0)]].map(function(r){return[r[0],money(r[1])]});S.push(["<b>المستحق</b>","<b>"+money(P.tot)+"</b>"]);S.push(["المرتب حتى النهارده",money(accr(P,m))]);
+  var S=[["الصافي الأساسي",s.net],["إضافي ("+r2(P.otH)+" س × "+s.otm+")",P.op],["حوافز ("+P.cnt+")",P.inc],["مكافآت"+(P.tg?" (منها تارجت "+P.tg+")":""),P.bon],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0],["خصم التأخير والانصراف المبكر"+lateNote(P),-P.ld],["الغياب ("+P.ab+" يوم"+absNote(P)+")",-P.ad],["خصومات ثابتة",-s.d],["سلف",-(P.adv-(P.pn||0))],["جزاءات",-(P.pn||0)]].map(function(r){return[r[0],money(r[1])]});S.push(["<b>المستحق</b>","<b>"+money(P.tot)+"</b>"]);S.push(["المرتب حتى النهارده",money(accr(P,m))]);
   var A=AT.filter(inM).sort(function(a,b){return a.d<b.d?1:-1}).map(function(a){var c=calc(a,s);return[esc(a.d),esc(a.leave?"إجازة":a.i),esc(a.o||"-"),(c.late?hm(c.late):"0")+(PM[id+"_"+a.d]?' <span class="tg bl">إذن</span>':a.ex?' <span class="tg bl">بإذن</span>':"")]});
   var F=ADV.filter(function(x){return x.uid===id&&advPart(x,m)>0}).map(function(x){return[x.inst>1?"قسط "+(ym(m)-ym(x.d)+1)+"/"+x.inst:"سلفة",esc(x.d),money(advPart(x,m))]}).concat(BON.filter(inM).map(function(x){return["مكافأة",esc(x.d),money(x.amount)]}),PEN.filter(inM).map(function(x){return["جزاء",esc(x.d),money(x.amount)]}));
   var W=WK.filter(inM).map(function(w){return[esc(w.d),TL[w.type],esc(w.qty),w.st==="pending"?"⏳":w.st==="rejected"?"مرفوض":money(incOf(w,s))]});
-  var Q=Object.keys(PM).filter(function(k){return PM[k].uid===id&&PM[k].d.slice(0,7)===m}).map(function(k){return[esc(PM[k].d),PM[k].hrs+" ساعة"+(PM[k].pos==="start"?" (أول اليوم)":PM[k].pos==="end"?" (آخر اليوم)":"")]});
+  var Q=Object.keys(PM).filter(function(k){return PM[k].uid===id&&PM[k].d.slice(0,7)===m}).map(function(k){return[esc(PM[k].d),(PM[k].pos==="abs"?"إذن غياب":PM[k].hrs+" ساعة")+(PM[k].pos==="start"?" (أول اليوم)":PM[k].pos==="end"?" (آخر اليوم)":"")]});
   var sc="";for(var i=10;i>=1;i--)sc+='<option'+(i===(+ev.score||8)?" selected":"")+">"+i+"</option>";
   $("pf").innerHTML='<div class="top"><b>ملف '+esc(u.name)+'</b><button class="b s" data-pfx="1">إغلاق</button></div><div class="mp"><label style="margin:0">الشهر</label><input id="pf_m" type="month" value="'+m+'"></div>'+
    B("المرتب")+T(S)+B("الحضور")+T(A,["التاريخ","حضور","انصراف","تأخير"])+B("السلف والمكافآت والجزاءات")+T(F)+B("الشغل")+T(W,["التاريخ","النوع","العدد","الحافز"])+B("الأذونات بالساعات")+T(Q)+
@@ -858,7 +870,7 @@ var CH=[];
 function accr(P,m){return m!==today().slice(0,7)||CL[m]?P.tot:P.tot-(P.att||0)-(P.s.net-P.s.d)*(1-Math.min(30,+today().slice(8,10))/30)}
 function stl(id){var d=$("pf_ld").value||today(),m=d.slice(0,7),k=Math.min(30,+d.slice(8,10))/30,P=payCalc(id,m),s=P.s,lv=+$("pf_lv").value||0,u=U[id]||{};
   var rem=ADV.filter(function(x){return x.uid===id}).reduce(function(t,x){var n=Math.max(1,+x.inst||1),p=Math.min(n,Math.max(0,ym(m)-ym(x.d)+1));return t+(+x.amount||0)*(n-p)/n},0);
-  var Rw=[["الأساسي حتى "+d+" ("+Math.min(30,+d.slice(8,10))+" يوم)",s.net*k],["الإضافي",P.op],["حوافز",P.inc],["مكافآت",P.bon],["خصم التأخير والانصراف المبكر",-P.ld],["الغياب ("+P.ab+" يوم)",-P.ad],["خصومات ثابتة",-s.d*k],["أقساط سلف الشهر",-(P.adv-(P.pn||0))],["جزاءات الشهر",-(P.pn||0)],["بدل إجازات ("+lv+" يوم)",lv*s.net/30],["باقي السلف المقسطة",-rem]],tot=Rw.reduce(function(t,r){return t+r[1]},0);
+  var Rw=[["الأساسي حتى "+d+" ("+Math.min(30,+d.slice(8,10))+" يوم)",s.net*k],["الإضافي",P.op],["حوافز",P.inc],["مكافآت",P.bon],["خصم التأخير والانصراف المبكر"+lateNote(P),-P.ld],["الغياب ("+P.ab+" يوم"+absNote(P)+")",-P.ad],["خصومات ثابتة",-s.d*k],["أقساط سلف الشهر",-(P.adv-(P.pn||0))],["جزاءات الشهر",-(P.pn||0)],["بدل إجازات ("+lv+" يوم)",lv*s.net/30],["باقي السلف المقسطة",-rem]],tot=Rw.reduce(function(t,r){return t+r[1]},0);
   $("ps").innerHTML='<div class="slip"><div style="display:flex;align-items:center;gap:12px;border-bottom:2px solid #163b69;padding-bottom:10px;margin-bottom:10px"><img src="'+$("lg").src+'" style="width:64px;height:64px;object-fit:contain"><b style="font-size:20px;color:#163b69">توكيلات محمد فكري</b></div><h2>شيت تصفية حساب</h2><p>الموظف: <b>'+esc(u.name)+"</b> | آخر يوم شغل: "+esc(d)+"</p><table>"+Rw.map(function(r){return"<tr><td>"+r[0]+"</td><td>"+r2(r[1])+"</td></tr>"}).join("")+"<tr><td><b>صافي التصفية</b></td><td><b>"+r2(tot)+"</b></td></tr></table><p>توقيع الموظف: ____________ &nbsp;&nbsp; توقيع المحاسب: ____________</p></div>";
   AUD("تصفية حساب",id,d+" | "+r2(tot));document.body.classList.add("pr");window.print();document.body.classList.remove("pr")}
 function tm(x){return x.at&&x.at.toMillis?x.at.toMillis():9e15}
