@@ -171,6 +171,8 @@ h1{background:linear-gradient(90deg,var(--g1),var(--g2),var(--g1));background-si
 input:focus,select:focus{box-shadow:0 0 0 4px rgba(232,199,117,.25)}
 a{color:var(--pr)}::selection{background:var(--g2);color:#241502}
 </style>
+<script>(function(){try{var n=navigator,c=n.connection;if((n.hardwareConcurrency||8)<=6||(n.deviceMemory||8)<=4||matchMedia("(max-width:900px)").matches||matchMedia("(prefers-reduced-motion:reduce)").matches||(c&&c.saveData))document.documentElement.classList.add("lite")}catch(e){}})()</script>
+<style>html.lite *,html.lite *::before,html.lite *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important}html.lite .c,html.lite .tabs button,html.lite #et button,html.lite #bn,html.lite .hd{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}html.lite body::before,html.lite body::after,html.lite #hero::before,html.lite .hd::after{display:none!important}</style>
 </head>
 <body>
 <div class="w">
@@ -440,11 +442,12 @@ function startEmp(){
     var br=BR[b];if(!br){db.collection("branches").doc(b).get({source:"server"}).then(function(d){if(d.exists){BR[b]=d.data();locate(done)}else alert("الفرع المحدد مش موجود، كلم الإدارة")}).catch(function(){alert("مفيش اتصال بالسيرفر، جرّب تاني")});return}
     if(!navigator.geolocation){alert("المتصفح مش بيدعم تحديد الموقع");return}
     $("ci").disabled=true;$("co").disabled=true;$("st").textContent="بيتم تحديد موقعك...";
-    navigator.geolocation.getCurrentPosition(function(p){
+    var gok=function(p){
       var d=Math.round(dist(p.coords.latitude,p.coords.longitude,br.lat,br.lng)),acc=Math.round(p.coords.accuracy);
       if(d>br.r){drawMe();if(stg(id).fld){fieldIn(p,d,acc,br,done);return}alert("إنت برا نطاق "+br.name+": بعيد "+d+" متر والمسموح "+br.r+" متر"+(acc>100?" (دقة الـGPS ضعيفة "+acc+" متر، جرّب تاني في مكان مفتوح)":""));return}
       done({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:acc,dist:d,br:br.name})
-    },function(e){drawMe();alert("تعذر تحديد الموقع: "+geoErr(e))},{enableHighAccuracy:true,timeout:20000,maximumAge:0})
+    },gerr=function(e){drawMe();alert("تعذر تحديد الموقع: "+geoErr(e))};
+  navigator.geolocation.getCurrentPosition(gok,function(e){if(e&&e.code===1){gerr(e);return}$("st").textContent="بنحاول بدقة أقل...";navigator.geolocation.getCurrentPosition(gok,gerr,{enableHighAccuracy:false,timeout:12000,maximumAge:30000})},{enableHighAccuracy:true,timeout:8000,maximumAge:5000})
   }
   $("ci").onclick=function(){locate(function(g){regDev(id);var x={dv:DV(),uid:id,name:(U[id]||{}).name||me.email,d:today(),i:nowT(),o:"",ts:firebase.firestore.FieldValue.serverTimestamp()};if(g)x.g=g;db.collection("att").doc(id+"_"+today()).set(x).catch(function(e){alert("تعذر التسجيل: "+e.message)})})};
   $("co").onclick=function(){locate(function(g){var x={o:nowT(),ots:firebase.firestore.FieldValue.serverTimestamp()};if(g)x.go=g;if(stg(id).rr){var rp=(prompt("اكتب تقرير شغل النهارده (إجباري):","")||"").trim();if(!rp){alert("لازم تكتب تقرير الشغل عشان تنصرف");drawMe();return}x.rep=rp.slice(0,500)}db.collection("att").doc(id+"_"+today()).update(x).catch(function(e){alert("تعذر التسجيل: "+e.message)})})};
@@ -919,12 +922,12 @@ var _dE=drawEN;drawEN=function(){_dE();chBadge()};
 function smt(id,m){var t=+(stg(id).mt||{})[m]||0;if(!t)return"";var n=WK.filter(function(w){return w.uid===id&&w.type==="sale"&&w.st==="approved"&&w.d.slice(0,7)===m}).reduce(function(a,w){return a+(+w.qty||0)},0);return"تارجت المبيعات: "+n+"/"+t+" ("+Math.min(999,Math.round(n/t*100))+"%)"}
 /* التقويم الملون */
 function calHTML(id,m){var s=stg(id),y=+m.slice(0,4),k=+m.slice(5,7)-1,fd=new Date(y,k,1).getDay(),n=new Date(y,k+1,0).getDate(),t=today(),st=ST[id]||{},u=U[id]||{},hire=(st.hire||"")>(u.created||"")?st.hire:(u.created||"");
-var C={ok:["rgba(14,143,91,.30)","حضور"],lt:["rgba(245,158,11,.38)","تأخير / انصراف مبكر"],ab:["rgba(198,40,40,.32)","غياب"],lv:["rgba(42,165,211,.38)","إجازة"],hl:["rgba(124,58,237,.30)","إجازة رسمية"],of:["rgba(148,163,184,.32)","إجازة أسبوعية"]};
+var C={ok:["rgba(14,143,91,.30)","حضور"],lt:["rgba(245,158,11,.38)","تأخير / انصراف مبكر"],ab:["rgba(198,40,40,.32)","غياب بدون إذن"],ap:["rgba(234,179,8,.45)","غياب بإذن"],lv:["rgba(42,165,211,.38)","إجازة"],hl:["rgba(124,58,237,.30)","إجازة رسمية"],of:["rgba(148,163,184,.32)","إجازة أسبوعية"]};
 var h='<div class="cal">'+DN.map(function(x){return'<div style="font-size:10px;color:var(--mu)">'+x+"</div>"}).join("");
 for(var i=0;i<fd;i++)h+="<div></div>";
 for(var d=1;d<=n;d++){var ds=m+"-"+p2(d),a=AT.filter(function(r){return r.uid===id&&r.d===ds})[0],c="";
 if(a)c=a.leave?"lv":a.i?(calc(a,s).frac>0?"lt":"ok"):"ok";
-else if(HOL[ds])c="hl";else if(new Date(ds+"T00:00:00").getDay()===s.off)c="of";else if(ds<t&&(!hire||ds>=hire))c="ab";
+else if(HOL[ds])c="hl";else if(new Date(ds+"T00:00:00").getDay()===s.off)c="of";else if(ds<t&&(!hire||ds>=hire))c=(PM[id+"_"+ds]&&PM[id+"_"+ds].pos==="abs")?"ap":"ab";
 h+='<div data-cd="'+ds+'" data-ci="'+id+'" style="cursor:pointer;'+(c?"background:"+C[c][0]:"")+'">'+d+"</div>"}
 return h+'</div><div class="lgd">'+Object.keys(C).map(function(q){return'<span style="background:'+C[q][0]+'">'+C[q][1]+"</span>"}).join("")+"</div>"}
 /* التقرير السنوي */
@@ -958,7 +961,7 @@ l.innerHTML=OB.slice().sort(function(a,b){return(a.status==="pending"?0:1)-(b.st
 var _aE=admExtra;admExtra=function(){_aE();if(PERM.owner)try{if(Date.now()-(+localStorage.getItem("lbk")||0)>6048e5)setTimeout(function(){alert("⚠️ عدّى أكتر من أسبوع على آخر نسخة احتياطية. من تاب التقارير اضغط «نسخة احتياطية».")},4000)}catch(e){}if(PERM.att)obSnap(db.collection("objections"),drawObA)};
 /* أحداث الأزرار */
 document.addEventListener("change",function(e){if(e.target.id==="yr_y"){yrY=e.target.value||yrY;drawYr()}});
-document.addEventListener("click",function(ev){var cd=ev.target.closest&&ev.target.closest("[data-cd]");if(cd){var id0=cd.dataset.ci,ds0=cd.dataset.cd,a0=AT.filter(function(r){return r.uid===id0&&r.d===ds0})[0],c0=a0&&!a0.leave?calc(a0,stg(id0)):null;toast(ds0+" — "+(a0?(a0.leave?"إجازة":"حضور "+(a0.i||"-")+" | انصراف "+(a0.o||"-")+(c0&&c0.late?" | تأخير "+hm(c0.late):"")+(c0&&c0.early>30&&!a0.ex?" | مبكر "+hm(c0.early):"")):HOL[ds0]?"إجازة رسمية: "+HOL[ds0].name:"مفيش تسجيل"));return}
+document.addEventListener("click",function(ev){var cd=ev.target.closest&&ev.target.closest("[data-cd]");if(cd){var id0=cd.dataset.ci,ds0=cd.dataset.cd;if(isAdmin&&PERM&&PERM.absx&&typeof abxPick==="function"&&abxPick(id0,ds0))return;var a0=AT.filter(function(r){return r.uid===id0&&r.d===ds0})[0],c0=a0&&!a0.leave?calc(a0,stg(id0)):null;toast(ds0+" — "+(a0?(a0.leave?"إجازة":"حضور "+(a0.i||"-")+" | انصراف "+(a0.o||"-")+(c0&&c0.late?" | تأخير "+hm(c0.late):"")+(c0&&c0.early>30&&!a0.ex?" | مبكر "+hm(c0.early):"")):HOL[ds0]?"إجازة رسمية: "+HOL[ds0].name:"مفيش تسجيل"));return}
 var b=ev.target.closest&&ev.target.closest("button");if(!b)return;var x=b.dataset;
 if(b.id==="rp_b")try{localStorage.setItem("lbk",Date.now())}catch(e){}
 if(x.wsh){var m5=$("mm").value||today().slice(0,7),P5=payCalc(me.uid,m5),t5="كشف مرتب "+((U[me.uid]||{}).name||"")+" — "+m5+"\nالصافي الأساسي: "+money(P5.s.net)+"\nالإضافي: "+money(P5.op)+"\nحوافز: "+money(P5.inc)+"\nمكافآت: "+money(P5.bon)+"\nحافز الانتظام: "+money(P5.att||0)+"\nخصم التأخير والانصراف: "+money(P5.ld)+"\nخصم الغياب: "+money(P5.ad)+"\nخصومات ثابتة: "+money(P5.s.d)+"\nسلف: "+money(P5.adv-(P5.pn||0))+"\nجزاءات: "+money(P5.pn||0)+"\n"+(CL[m5]?"المستحق: ":"المستحق المتوقع: ")+money(P5.tot);window.open("https://wa.me/?text="+encodeURIComponent(t5))}
@@ -977,7 +980,15 @@ db.collection("objections").doc(oid).update({status:ok?"approved":"rejected",rep
 /* ===== v11: شكل أهدى + زر حضور دائري + كروت للجداول + Excel حقيقي + طباعة A4 ===== */
 document.head.insertAdjacentHTML("beforeend",'<style>@page{size:A4;margin:12mm}.c,.hd{animation:none!important}.b::after{display:none}#ci:not(:disabled),#co:not(:disabled){animation:none!important}.b,.tabs button.on{background:var(--pr)!important}#ci{background:#0e8f5b!important}#co,#hb2.out{background:#c62828!important}#hb2{background:#0e8f5b!important;width:min(210px,70vw);aspect-ratio:1;border-radius:50%;font-size:22px;margin:14px auto;display:block;padding:0}.hs{color:#475569}.tabs button.on{color:#fff}@media(max-width:700px){.sc table.rc{min-width:0}.rc thead{display:none}.rc tr{display:block;border:1px solid var(--bd);border-radius:14px;padding:6px 10px;margin-bottom:10px}.rc td{display:flex;justify-content:space-between;gap:10px;border:0;white-space:normal;padding:5px 0;position:static!important}.rc td::before{content:attr(data-l);color:var(--mu);font-size:12px}.rc td[colspan]::before{content:none}}@media print{.slip{border:1px solid #000;padding:14px}}</style>');
 function rcl(t){if(!t||!t.tHead||!t.tBodies[0]||t.closest("#a1,#ps"))return;var h=[].map.call(t.tHead.rows[0].cells,function(c){return c.textContent.trim()});t.classList.add("rc");[].forEach.call(t.tBodies[0].rows,function(r){[].forEach.call(r.cells,function(c,i){if(c.colSpan<2&&h[i]!=null&&c.getAttribute("data-l")==null)c.setAttribute("data-l",h[i])})})}
-var rcT=0;new MutationObserver(function(){if(rcT)return;rcT=requestAnimationFrame(function(){rcT=0;document.querySelectorAll(".sc table, #a2 table").forEach(rcl)})}).observe(document.body,{childList:true,subtree:true});
+var rcT=0,rcA=[],rcF=1;
+new MutationObserver(function(ms){
+  for(var j=0;j<ms.length;j++){var m=ms[j],ad=m.addedNodes;
+    for(var i=0;i<ad.length;i++){var e=ad[i];if(e.nodeType!==1)continue;
+      var t=m.target.closest?m.target.closest("table"):null;if(t&&rcA.indexOf(t)<0)rcA.push(t);
+      if(e.tagName==="TABLE"){if(rcA.indexOf(e)<0)rcA.push(e)}else if(e.querySelectorAll){var q=e.querySelectorAll("table");for(var z=0;z<q.length;z++)if(rcA.indexOf(q[z])<0)rcA.push(q[z])}}}
+  if(rcT||!(rcA.length||rcF))return;
+  rcT=requestAnimationFrame(function(){rcT=0;var L=rcF?document.querySelectorAll(".sc table, #a2 table"):rcA;rcF=0;rcA=[];[].forEach.call(L,function(t){if(t.closest&&t.closest(".sc,#a2"))rcl(t)})})
+}).observe(document.body,{childList:true,subtree:true});
 var _hU=heroU;heroU=function(){_hU();var b=$("hb2");if(!b)return;if(!$("hw"))b.insertAdjacentHTML("afterend",'<div id="hw" class="hst"></div>');var t=(TD||AT.filter(function(a){return a.d===today()})[0]),w=0;if(t&&t.i&&!t.leave){w=mins(t.o||nowT())-mins(t.i);if(w<0)w+=1440}$("hw").textContent=t&&t.i&&!t.leave?"اشتغلت النهارده: "+hm(w):""};
 setInterval(function(){try{heroU()}catch(e){}},30000);
 function xlsx(rows,name){var go=function(){var ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=rows[0].map(function(){return{wch:16}});var wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,"Sheet1");XLSX.writeFile(wb,name)};if(window.XLSX)go();else{var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";s.onload=go;s.onerror=function(){alert("تعذر تحميل مكتبة Excel، اتأكد من النت")};document.head.appendChild(s)}}
@@ -1252,16 +1263,38 @@ var tp=document.querySelector(".top"),au=document.getElementById("auth");if(tp)t
 document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest(".b,#bn button,#et button,.tabs button");if(t){lc=/hb2|^ci$|^co$/.test(t.id)?Date.now():lc;if(rm)return;var r=t.getBoundingClientRect(),s=Math.max(r.width,r.height),p=document.createElement("span");p.className="rpl";p.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";t.appendChild(p);setTimeout(function(){p.remove()},650)}},true);
 function burst(){if(rm)return;var e=document.getElementById("hb2"),r=(e||document.body).getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,C=["#34d399","#2aa5d3","#f0545b","#fbbf24","#a78bfa","#fff"];for(var i=0;i<34;i++){var d=document.createElement("i"),a=Math.random()*6.283,s=90+Math.random()*150;d.className="cf";d.style.cssText="left:"+x+"px;top:"+y+"px;background:"+C[i%6]+";--dx:"+Math.cos(a)*s+"px;--dy:"+(Math.sin(a)*s-60)+"px;--r:"+(Math.random()*720-360)+"deg";document.body.appendChild(d);setTimeout(function(n){return function(){n.remove()}}(d),1000)}}
 var st=document.getElementById("st"),pv=st?st.textContent:"";if(st)new MutationObserver(function(){var t=st.textContent;if(t!==pv){var ok=Date.now()-lc<25000&&((/وانصرافك/.test(t)&&!/وانصرافك/.test(pv))||(/مسجل|اتسجل/.test(t)&&!/مسجل|اتسجل/.test(pv)));pv=t;if(ok)burst()}}).observe(st,{childList:true,characterData:true,subtree:true})})()</script>
-<script>(function(){var mv=function(e){var c=e.target.closest&&e.target.closest(".c,#et button");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")};addEventListener("pointermove",mv,{passive:true});addEventListener("pointerdown",mv,{passive:true})})()</script>
+<script>(function(){var mv=function(e){if(document.documentElement.classList.contains("lite"))return;var c=e.target.closest&&e.target.closest(".c,#et button");if(!c)return;var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")};addEventListener("pointermove",mv,{passive:true});addEventListener("pointerdown",mv,{passive:true})})()</script>
 <script>
-/* ===== حالة الأيام: غياب بإذن / بدون إذن / إجازة — صلاحية "absx" (تعديل حالة الغياب) ===== */
+/* ===== حالة الأيام من التقويم: إجازة / غياب بإذن / غياب بدون إذن — صلاحية "absx" ===== */
 var ABX_L={leave:"إجازة بدون خصم",abs:"غياب بإذن (خصم يوم)",absno:"غياب بدون إذن (خصم "+ABS_PEN+" أيام)"};
+var ABX_C={ok:["rgba(14,143,91,.30)","حضور"],lv:["rgba(42,165,211,.38)","إجازة"],ap:["rgba(234,179,8,.45)","غياب بإذن"],ab:["rgba(198,40,40,.32)","غياب بدون إذن"],hl:["rgba(124,58,237,.30)","عطلة رسمية"],of:["rgba(148,163,184,.32)","يوم راحة"]};
 function abxChoose(title,opts,cb){
   var o=document.createElement("div");
   o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px";
   o.innerHTML='<div class="c" style="max-width:380px;width:100%;margin:0"><b>'+esc(title)+'</b><div style="display:grid;gap:8px;margin-top:12px">'+opts.map(function(p,i){return'<button class="b" data-abxo="'+i+'">'+esc(p[1])+"</button>"}).join("")+'<button class="b s" data-abxo="x">إلغاء</button></div></div>';
   o.onclick=function(e){var k=e.target.dataset&&e.target.dataset.abxo;if(e.target===o||k==="x"){o.remove();return}if(k!=null){o.remove();cb(opts[+k][0])}};
   document.body.appendChild(o)
+}
+/* حالة يوم واحد: att حضور فعلي | leave | hol | off | pre (قبل التعيين) | abs | absno | fut */
+function abxInfo(uid,k,idx){
+  var a=null;if(idx)a=idx[k]||null;else for(var i=0;i<AT.length;i++){if(AT[i].uid===uid&&AT[i].d===k){a=AT[i];break}}
+  if(a&&!a.leave)return"att";
+  if(a&&a.leave)return"leave";
+  if(HOL[k])return"hol";
+  if(ST[uid]&&new Date(k+"T00:00:00").getDay()===stg(uid).off)return"off";
+  var u=U[uid]||{},hr=(ST[uid]||{}).hire||"",cr=u.created||"";
+  if(k<(hr>cr?hr:cr))return"pre";
+  var pm=PM[uid+"_"+k];
+  if(pm&&pm.pos==="abs")return"abs";
+  return k>=today()?"fut":"absno"
+}
+/* يفتح اختيار الحالة ليوم. بيرجع true لو فتح الاختيار */
+function abxPick(uid,k){
+  var t=abxInfo(uid,k);if(t==="att"||t==="hol"||t==="off"||t==="pre")return false;
+  if(CL[k.slice(0,7)]){alert("الشهر ده مقفول. افتحه الأول وبعدين عدّل الحالة.");return true}
+  var cur=t==="leave"?"leave":t==="abs"?"abs":t==="absno"?"absno":"";
+  abxChoose("حالة يوم "+k+" — "+((U[uid]||{}).name||""),["leave","abs","absno"].map(function(m){return[m,ABX_L[m]+(cur===m?"  ✓ (الحالي)":"")]}),function(m){if(m!==cur)abxRun(uid,[k],m)});
+  return true
 }
 /* يطبق الحالة على أيام موظف. الأيام اللي عليها حضور فعلي أو في شهر مقفول بتتخطى */
 function abxSet(uid,dates,mode){
@@ -1270,16 +1303,16 @@ function abxSet(uid,dates,mode){
   return Promise.all(ks.map(function(k){var id=uid+"_"+k;
     return Promise.all([db.collection("att").doc(id).get(),db.collection("perms").doc(id).get()]).then(function(r){return{k:k,a:r[0].exists?r[0].data():null,p:r[1].exists?r[1].data():null}})
   })).then(function(L){
-    var b=db.batch(),n=0;
+    var b=db.batch(),n=0,done=[];
     L.forEach(function(z){var id=uid+"_"+z.k,ad=db.collection("att").doc(id),pd=db.collection("perms").doc(id);
       if(z.a&&!z.a.leave){skip.push(z.k+" (عليه حضور فعلي)");return}
       if(mode==="leave"){if(!z.a)b.set(ad,{uid:uid,name:nm,d:z.k,i:"",o:"",leave:true});if(z.p&&z.p.pos==="abs")b.delete(pd)}
       else if(mode==="abs"){if(z.p&&z.p.pos!=="abs"){skip.push(z.k+" (عليه إذن ساعات)");return}if(z.a)b.delete(ad);if(!z.p)b.set(pd,{uid:uid,name:nm,d:z.k,hrs:0,pos:"abs"})}
       else{if(z.a)b.delete(ad);if(z.p&&z.p.pos==="abs")b.delete(pd)}
-      n++});
+      n++;done.push(z.k)});
     if(!n)return{n:0,skip:skip};
     return b.commit().then(function(){
-      AUD("تحديد حالة يوم",uid,ABX_L[mode]+" | "+n+" يوم"+(n===1?" ("+ks.filter(function(k){return skip.every(function(s){return s.indexOf(k)!==0})})[0]+")":""));
+      AUD("تحديد حالة يوم",uid,ABX_L[mode]+" | "+(n===1?done[0]:n+" يوم ("+done[0]+" ← "+done[done.length-1]+")"));
       return{n:n,skip:skip}})
   })
 }
@@ -1296,52 +1329,54 @@ function abxDays(f,t,uid){
 AS.push("a20");
 document.querySelector(".tabs").insertAdjacentHTML("beforeend",'<button data-t="a20">حالة الأيام</button>');
 $("adm").insertAdjacentHTML("beforeend",
-'<div id="a20" class="hide"><div class="c"><b>🗓️ تحديد حالة الأيام (غياب بإذن / بدون إذن / إجازة)</b>'+
-'<div class="note">بإذن = خصم يوم واحد، بدون إذن = خصم '+ABS_PEN+' أيام، إجازة = من غير خصم. اليوم اللي عليه حضور فعلي مابيتغيرش، والشهر المقفول لازم يتفتح الأول. كل تغيير بيتسجل في المراجعة الشاملة.</div>'+
-'<div class="g"><div><label>الموظف</label><select id="ab_u"></select></div><div><label>الشهر</label><input id="ab_m" type="month"></div></div></div>'+
-'<div class="c"><b>تطبيق على مدة</b><div class="g"><div><label>من تاريخ</label><input id="ab_f" type="date"></div><div><label>إلى تاريخ</label><input id="ab_t" type="date"></div><div><label>الحالة</label><select id="ab_s"><option value="abs">'+ABX_L.abs+'</option><option value="absno">'+ABX_L.absno+'</option><option value="leave">'+ABX_L.leave+'</option></select></div></div><div class="note">بيتخطى أيام الراحة والعطلات الرسمية، وأقصى مدة 31 يوم.</div><button class="b" id="ab_go">تطبيق على المدة</button></div>'+
-'<div class="c sc"><table><thead><tr><th>التاريخ</th><th>اليوم</th><th>الحالة</th><th>تعديل</th></tr></thead><tbody id="ab_l"></tbody></table></div></div>');
+'<div id="a20" class="hide"><div class="c"><b>🗓️ تحديد حالة الأيام من التقويم</b>'+
+'<div class="note">اختار الموظف والشهر، واضغط على أي يوم في التقويم عشان تحدد حالته: إجازة (من غير خصم) أو غياب بإذن (خصم يوم) أو غياب بدون إذن (خصم '+ABS_PEN+' أيام). اليوم اللي عليه حضور فعلي مابيتغيرش، والشهر المقفول لازم يتفتح الأول. كل تغيير بيتسجل في المراجعة الشاملة.</div>'+
+'<div class="g"><div><label>الموظف</label><select id="ab_u"></select></div><div><label>الشهر</label><input id="ab_m" type="month"></div></div>'+
+'<div id="ab_cal" style="margin-top:12px"></div></div>'+
+'<div class="c"><b>تطبيق على مدة أيام</b><div class="g"><div><label>من تاريخ</label><input id="ab_f" type="date"></div><div><label>إلى تاريخ</label><input id="ab_t" type="date"></div><div><label>الحالة</label><select id="ab_s"><option value="abs">'+ABX_L.abs+'</option><option value="absno">'+ABX_L.absno+'</option><option value="leave">'+ABX_L.leave+'</option></select></div></div><div class="note">بيتخطى أيام الراحة والعطلات الرسمية، وأقصى مدة 31 يوم.</div><button class="b" id="ab_go">تطبيق على المدة</button></div></div>');
 $("ab_m").value=today().slice(0,7);
 function drawAbx(){
   var s=$("ab_u");if(!s||!PERM||!PERM.absx)return;
+  var tab=$("a20");if(tab&&tab.classList.contains("hide"))return;
   var L=ids();
   if(s.options.length!==L.length){var v=s.value;s.innerHTML=L.map(function(i){return'<option value="'+i+'">'+esc(U[i].name)+"</option>"}).join("");if(v)s.value=v}
-  var uid=s.value,m=$("ab_m").value;if(!uid||!/^\d{4}-\d{2}$/.test(m)){$("ab_l").innerHTML="";return}
+  var uid=s.value,m=$("ab_m").value,box=$("ab_cal");if(!uid||!/^\d{4}-\d{2}$/.test(m)){box.innerHTML="";return}
   mload(m);
-  if(!mReady(m)){$("ab_l").innerHTML='<tr><td colspan="4">⏳ جاري تحميل بيانات الشهر...</td></tr>';return}
-  var u=U[uid]||{},hr=(ST[uid]||{}).hire||"",cr=u.created||"",st0=hr>cr?hr:cr,off=ST[uid]?stg(uid).off:null,
-      y=new Date();y.setDate(y.getDate()-1);var ys=ymd(y),closed=!!CL[m],rows=[],d=new Date(m+"-01T00:00:00");
-  while(true){var k=ymd(d);if(k.slice(0,7)!==m||k>ys)break;
-    if(k>=st0){
-      var a=AT.filter(function(x){return x.uid===uid&&x.d===k})[0],pm=PM[uid+"_"+k],st,btn="";
-      if(a&&!a.leave)st='✅ حضور'+(a.ex?" (بإذن)":"");
-      else if(HOL[k])st="🎉 عطلة رسمية";
-      else if(d.getDay()===off)st="😴 يوم راحة";
-      else{
-        var cur=a&&a.leave?"leave":(pm&&pm.pos==="abs"?"abs":"absno");
-        st=cur==="leave"?'<span class="pos">🌴 إجازة (بدون خصم)</span>':cur==="abs"?'<span class="tg bl">📝 غياب بإذن (خصم يوم)</span>':'<span class="neg">⛔ غياب بدون إذن (خصم '+ABS_PEN+' أيام)</span>';
-        btn=closed?"🔒 مقفول":[["leave","إجازة"],["abs","بإذن"],["absno","بدون إذن"]].map(function(o){return'<button class="b s" data-abxd="'+k+"|"+o[0]+'"'+(cur===o[0]?" disabled":"")+">"+o[1]+"</button>"}).join(" ")
-      }
-      rows.push("<tr><td>"+k+"</td><td>"+DN[d.getDay()]+"</td><td>"+st+"</td><td>"+btn+"</td></tr>")
-    }
-    d.setDate(d.getDate()+1)}
-  $("ab_l").innerHTML=rows.reverse().join("")||'<tr><td colspan="4">مفيش أيام في الشهر ده لحد دلوقتي</td></tr>'
+  if(!mReady(m)){box.innerHTML='<div class="note">⏳ جاري تحميل بيانات الشهر...</div>';return}
+  var idx={};AT.forEach(function(a){if(a.uid===uid)idx[a.d]=a});
+  var y=+m.slice(0,4),k0=+m.slice(5,7)-1,fd=new Date(y,k0,1).getDay(),n=new Date(y,k0+1,0).getDate(),closed=!!CL[m],
+      h='<div class="cal">'+DN.map(function(x){return'<div style="font-size:10px;color:var(--mu)">'+x+"</div>"}).join("");
+  for(var i=0;i<fd;i++)h+="<div></div>";
+  for(var d=1;d<=n;d++){var ds=m+"-"+p2(d),t=abxInfo(uid,ds,idx),c=t==="att"?"ok":t==="leave"?"lv":t==="abs"?"ap":t==="absno"?"ab":t==="hol"?"hl":t==="off"?"of":"";
+    h+='<div data-abxc="'+ds+'" style="cursor:pointer;'+(c?"background:"+ABX_C[c][0]:"")+'">'+d+"</div>"}
+  h+='</div><div class="lgd">'+Object.keys(ABX_C).map(function(q){return'<span style="background:'+ABX_C[q][0]+'">'+ABX_C[q][1]+"</span>"}).join("")+"</div>"+(closed?'<div class="note">🔒 الشهر مقفول، التعديل متاح بعد فتحه.</div>':"");
+  box.innerHTML=h
 }
 $("ab_u").onchange=$("ab_m").onchange=drawAbx;
 $("ab_go").onclick=function(){
   var uid=$("ab_u").value,f=$("ab_f").value,t=$("ab_t").value,md=$("ab_s").value;
   if(!uid||!f||!t)return alert("اختار الموظف والمدة");if(t<f)return alert("تاريخ النهاية قبل البداية");
-  var ds=abxDays(f,t,uid);if(!ds.length)return alert("المدة دي كلها راحة أو عطلات");
   if(Math.round((new Date(t+"T00:00:00")-new Date(f+"T00:00:00"))/864e5)>30)return alert("أقصى مدة 31 يوم");
+  var ds=abxDays(f,t,uid);if(!ds.length)return alert("المدة دي كلها راحة أو عطلات");
   if(!confirm("تطبيق «"+ABX_L[md]+"» على "+ds.length+" يوم للموظف "+((U[uid]||{}).name||"")+"؟"))return;
   abxRun(uid,ds,md)};
 document.addEventListener("click",function(ev){
-  var x=ev.target.dataset;if(!x)return;
-  if(x.abxd){var p=x.abxd.split("|");abxRun($("ab_u").value,[p[0]],p[1])}
-  if(x.abxl){var a=AT.filter(function(q){return q.id===x.abxl})[0];if(!a)return;
-    abxChoose("تحويل إجازة "+a.d+" ("+((U[a.uid]||{}).name||a.name||"")+") لغياب",[["abs",ABX_L.abs],["absno",ABX_L.absno]],function(m){abxRun(a.uid,[a.d],m)})}
+  var el=ev.target.closest&&ev.target.closest("[data-abxc],[data-abxl]");if(!el)return;
+  if(el.dataset.abxc){var k=el.dataset.abxc,u=$("ab_u").value;if(!abxPick(u,k)){var t=abxInfo(u,k);toast(k+" — "+(t==="att"?"عليه حضور فعلي (عدّله من تاب الحضور)":t==="hol"?"عطلة رسمية":t==="off"?"يوم راحة":"قبل تاريخ تعيين الموظف"))}return}
+  var a=AT.filter(function(q){return q.id===el.dataset.abxl})[0];if(!a)return;
+  abxChoose("تحويل إجازة "+a.d+" ("+((U[a.uid]||{}).name||a.name||"")+") لغياب",[["abs",ABX_L.abs],["absno",ABX_L.absno]],function(m){abxRun(a.uid,[a.d],m)})
 });
 var _eX20=extraAdm;extraAdm=function(){_eX20();drawAbx()};
+var _oS20=openS;openS=function(k,t){_oS20(k,t);if(k==="a20")drawAbx()};
+</script>
+<script>
+/* ===== تسريع: تجميع إعادة الرسم (أول سبب للتهنيج) ===== */
+(function(){
+  var dm=drawMe,da=drawAll,tm=0,ta=0;
+  /* كل snapshot كان بيعيد رسم الشاشة كلها. دلوقتي الرسمات المتتالية بتتجمع في رسمة واحدة */
+  drawMe=function(){if(tm)return;tm=setTimeout(function(){tm=0;try{dm()}catch(e){console.error(e)}},80)};
+  drawAll=function(){if(ta)return;ta=setTimeout(function(){ta=0;try{da()}catch(e){console.error(e)}},150)};
+})();
 </script>
 </body>
 </html>
