@@ -181,7 +181,7 @@ html.lite .c{background:var(--card)}
 #upd{display:none;position:fixed;top:8px;right:12px;left:12px;z-index:97;background:#0e8f5b;color:#fff;border:0;border-radius:14px;padding:12px;font:inherit;cursor:pointer}
 .lnk{background:none;border:0;color:var(--mu);font:inherit;font-size:12px;text-decoration:underline;cursor:pointer;min-height:40px;padding:6px 10px}
 .dg div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px}
-[data-t=a14]::before{content:"✋"}[data-t=a15]::before{content:"🛠️"}[data-t=a16]::before{content:"🗺️"}[data-t=a17]::before{content:"📍"}[data-t=a18]::before{content:"🔁"}[data-t=a19]::before{content:"📊"}[data-t=a20]::before{content:"🗓️"}[data-t=a21]::before{content:"🩺"}[data-e=e8]::before{content:"🛠️"}
+[data-t=a14]::before{content:"✋"}[data-t=a15]::before{content:"🛠️"}[data-t=a16]::before{content:"🗺️"}[data-t=a17]::before{content:"📍"}[data-t=a18]::before{content:"🔁"}[data-t=a19]::before{content:"📊"}[data-t=a20]::before{content:"🗓️"}[data-t=a21]::before{content:"🩺"}[data-t=a22]::before{content:"📴"}[data-e=e8]::before{content:"🛠️"}
 html.lite[data-th=light] .clk{background:none;-webkit-background-clip:initial;background-clip:initial;color:#8a5f17;filter:none}html.lite[data-th=dark] .clk{background:none;-webkit-background-clip:initial;background-clip:initial;color:#f0d58c;filter:none}
 html[data-th=light] .b,html[data-th=light] #bn button.on{color:#fff}
 .b.s{background:transparent!important}html[data-th=light] .b.s{color:var(--tx)}
@@ -309,7 +309,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function p2(n){return(n<10?"0":"")+n}
 /* ===== الوقت: دايماً توقيت القاهرة، ومتصحح على وقت السيرفر لو ساعة الموبايل غلط =====
    الموبايلات القديمة مافيهاش التوقيت الصيفي المصري (رجع 2023)، فكانت بتفرق ساعة */
-var APPV="2026.12.17",OFFS=0,LST=0,SYN=0;try{LST=+localStorage.getItem("lst")||0}catch(e){}
+var APPV="2026.12.17-2",OFFS=0,LST=0,SYN=0;try{LST=+localStorage.getItem("lst")||0}catch(e){}
 function NOW(){return Date.now()+OFFS}
 var CF0=null,CFC={},CFOK=false;
 function cfRaw(t){var o={};CF0.formatToParts(new Date(t)).forEach(function(p){o[p.type]=+p.value});return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute)-Math.floor(t/6e4)*6e4)/6e4)}
@@ -327,7 +327,7 @@ function dAdd(d,n){var x=new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1,+d.slic
 function lstSave(){if(!SYN||!navigator.onLine)return;LST=NOW();try{localStorage.setItem("lst",LST)}catch(e){}}
 function syncClock(){if(!navigator.onLine||!window.fetch)return;var a=Date.now();
   fetch("manifest.webmanifest?t="+a+Math.random(),{method:"HEAD",cache:"no-store"}).then(function(r){var b=Date.now(),h=r.headers.get("date"),t=h?Date.parse(h):NaN;if(isNaN(t)||+r.headers.get("age")>0||b-a>8000)return;
-    var o=t+500-(a+b)/2;OFFS=Math.abs(o)<15000?0:Math.round(o);SYN=1;lstSave()}).catch(function(){})}
+    var o=t+500-(a+b)/2;OFFS=Math.abs(o)<15000?0:Math.round(o);SYN=1;lstSave();clkSync()}).catch(function(){})}
 syncClock();addEventListener("online",syncClock);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncClock()});setInterval(lstSave,60000);
 function mins(t){var a=t.split(":");return(+a[0])*60+(+a[1])}
 function r2(n){return Math.round(n*100)/100}
@@ -393,7 +393,7 @@ $("go").onclick=function(){if(LGB)return;
 };
 function showErr(x){var m={"auth/email-already-in-use":"رقم الموبايل ده مسجل قبل كده","auth/invalid-credential":"رقم الموبايل أو الباسورد غلط","auth/weak-password":"الباسورد ضعيف (6 حروف على الأقل)","auth/invalid-email":"رقم الموبايل مش مظبوط","auth/user-not-found":"مفيش حساب بالرقم ده","auth/wrong-password":"الباسورد غلط","auth/network-request-failed":"مفيش نت أو النت ضعيف، جرّب تاني","auth/too-many-requests":"محاولات كتير غلط، استنى كام دقيقة وجرّب تاني"};$("ae").textContent=m[x.code]||("حصل خطأ: "+x.message)}
 $("fp").onclick=function(){var e=toEmail($("em").value);$("ae").style.color="";if(!e)return $("ae").textContent="اكتب رقم موبايلك (أو إيميلك) فوق الأول";if(e.slice(-PH_DOM.length)===PH_DOM)return $("ae").textContent="لو نسيت الباسورد كلّم الإدارة وهيظبطوا لك حساب جديد";auth.sendPasswordResetEmail(e).then(function(){$("ae").style.color="var(--ok)";$("ae").textContent="بعتنا لك رابط إعادة تعيين الباسورد على إيميلك"}).catch(showErr)};
-$("out").onclick=function(){auth.signOut()};
+$("out").onclick=function(){var n=oqN();if(n)askC("فيه "+n+" تسجيل لسه ماتبعتش. لو خرجت هيستنوا لحد ما تدخل بنفس الحساب على نفس الموبايل. تخرج؟",function(){auth.signOut()});else auth.signOut()};
 (function(){var l=document.createElement("link");l.rel="icon";l.href=$("lg").src;document.head.appendChild(l)})();
 
 var AUTHCB=function(u){
@@ -407,7 +407,7 @@ var AUTHCB=function(u){
     $("adm").classList.toggle("hide",!isAdmin);$("emp").classList.toggle("hide",isAdmin);
     $("who").textContent=disp(u.email);document.body.classList.toggle("isemp",!isAdmin);
     if(isAdmin){
-      p.any=1;p.absx=!!(p.owner||p.absx||(p.att&&p.fin));p.full=!!(p.owner||(p.pay&&p.edit&&p.att&&p.fin));var need={a1:"edit",a2:"att",a3:"pay",a4:"fin",a5:"fin",a6:"owner",a7:"edit",a8:"att",a9:"full",a10:"any",a11:"att",a12:"pay",a13:"any",a14:"att",a15:"att",a16:"att",a17:"att",a18:"edit",a19:"pay",a20:"absx",a21:"owner"},first=null;
+      p.any=1;p.absx=!!(p.owner||p.absx||(p.att&&p.fin));p.full=!!(p.owner||(p.pay&&p.edit&&p.att&&p.fin));var need={a1:"edit",a2:"att",a3:"pay",a4:"fin",a5:"fin",a6:"owner",a7:"edit",a8:"att",a9:"full",a10:"any",a11:"att",a12:"pay",a13:"any",a14:"att",a15:"att",a16:"att",a17:"att",a18:"edit",a19:"pay",a20:"absx",a21:"owner",a22:"att"},first=null;
       document.querySelectorAll(".tabs button").forEach(function(b){var ok=!!p[need[b.dataset.t]];b.style.display=ok?"":"none";if(ok&&!first)first=b});
       startAdmin();goHome()
     }else{startEmp();buildEmp()}
@@ -445,8 +445,8 @@ function repair(){var go=function(){tmo(db.terminate().then(function(){return db
   tmo(db.waitForPendingWrites(),6000).then(go,function(){if(FSB)return go();askC("فيه بيانات لسه ماتبعتتش للسيرفر. الأفضل تستنى لحد ما النت يرجع. تكمّل برضه؟",go)})}
 /* فحص الجهاز */
 function diag(){var o=document.createElement("div"),R={};o.className="mdl";o.innerHTML='<div class="c" style="max-height:88vh;overflow:auto"><b>🩺 فحص الجهاز</b><div class="dg" style="margin:10px 0"></div><button class="b" data-k="r">إصلاح التطبيق</button> <button class="b s" data-k="s">إرسال النتيجة للإدارة</button> <button class="b s" data-k="x">إغلاق</button><div class="note">الإصلاح مابيمسحش حضورك ولا بياناتك.</div></div>';
-  var L=["نسخة التطبيق","الجهاز","النت والسيرفر","الوقت","الموقع (GPS)","تسجيلات مستنية الإرسال"],dr=function(){o.querySelector(".dg").innerHTML=L.map(function(k){return"<div><span>"+k+"</span><b>"+esc(R[k]||"⏳")+"</b></div>"}).join("")};
-  R[L[0]]=APPV;R[L[1]]=devNm();R[L[5]]=String(oqGet().length);R[L[3]]=LST&&NOW()<LST-180000?"❌ الساعة راجعة لورا":Math.abs(OFFS)>60000?"⚠️ فرق "+hm(Math.abs(OFFS)/6e4)+" (اتصحح تلقائي)":"✅ "+nowT();dr();
+  var L=["نسخة التطبيق","الجهاز","النت والسيرفر","الوقت","الموقع (GPS)","تسجيلات مستنية الإرسال","الشغل من غير نت"],dr=function(){o.querySelector(".dg").innerHTML=L.map(function(k){return"<div><span>"+k+"</span><b>"+esc(R[k]||"⏳")+"</b></div>"}).join("")};
+  R[L[0]]=APPV;R[L[1]]=devNm();R[L[5]]=String(oqN());R[L[6]]=offMiss().join("، ")||"✅ جاهز";R[L[3]]=LST&&NOW()<LST-180000?"❌ الساعة راجعة لورا":Math.abs(OFFS)>60000?"⚠️ فرق "+hm(Math.abs(OFFS)/6e4)+" (اتصحح تلقائي)":"✅ "+nowT();dr();
   var t0=Date.now();tmo(db.collection("users").doc(me.uid).get({source:"server"}),10000).then(function(){var n=Date.now()-t0;R[L[2]]=(n>3000?"⚠️ بطيء ":"✅ ")+n+" مللي ثانية";dr()},function(e){R[L[2]]="❌ السيرفر مابيردش ("+(e.code||"")+")";dr()});
   if(!navigator.geolocation)R[L[4]]="❌ غير مدعوم";else navigator.geolocation.getCurrentPosition(function(p){R[L[4]]="✅ دقة "+Math.round(p.coords.accuracy)+" متر";dr()},function(e){R[L[4]]="❌ "+geoErr(e);dr()},{enableHighAccuracy:true,timeout:15000,maximumAge:0});dr();
   o.onclick=function(e){var k=e.target.dataset.k;if(k==="x")o.remove();if(k==="r"){o.remove();repair()}if(k==="s"){ERN=0;errLog("فحص: "+L.slice(2).map(function(x){return x+" "+(R[x]||"-")}).join(" | "));alert("اتبعت للإدارة");o.remove()}};document.body.appendChild(o)}
@@ -456,14 +456,16 @@ function bz(v,m){BZ=v;if(v){$("ci").disabled=$("co").disabled=true;$("st").textC
 function tmo(p,ms){return new Promise(function(a,b){var t=setTimeout(function(){b({code:"timeout",message:"السيرفر مابيردش"})},ms);p.then(function(v){clearTimeout(t);a(v)},function(e){clearTimeout(t);b(e)})})}
 function mkG(p,d,br){return{lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),dist:d,br:br.name}}
 /* الموقع: بياخد أكتر من قراءة لحد ما يلاقي واحدة جوه النطاق أو دقيقة، بدل ما يرفض من أول قراءة ضعيفة */
-function getPos(br,cb,er){var best=null,dn=0,w=null,ts=[],G=navigator.geolocation,ds=function(p){return Math.round(dist(p.coords.latitude,p.coords.longitude,br.lat,br.lng))};
+/* slow: من غير نت الـGPS بياخد وقت أطول لحد ما يلقط الأقمار */
+var GDV=null;
+function getPos(br,cb,er,slow){var best=null,dn=0,w=null,ts=[],G=navigator.geolocation,ds=function(p){return Math.round(dist(p.coords.latitude,p.coords.longitude,br.lat,br.lng))};
   function end(f){if(dn)return;dn=1;ts.forEach(clearTimeout);try{if(w!=null)G.clearWatch(w)}catch(e){}f()}
-  function ok(p){if(dn)return;var d=ds(p);if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(d<=br.r||p.coords.accuracy<=30)end(function(){cb(p,d)})}
+  function ok(p){if(dn)return;GDV=p.timestamp?Math.round((p.timestamp-NOW())/6e4):null;var d=ds(p);if(!best||p.coords.accuracy<best.coords.accuracy)best=p;if(d<=br.r||p.coords.accuracy<=30)end(function(){cb(p,d)})}
   function bad(e){if(e&&e.code===1)end(function(){er(e)})}
-  try{w=G.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:20000,maximumAge:5000})}catch(e){}
+  try{w=G.watchPosition(ok,bad,{enableHighAccuracy:true,timeout:slow?60000:20000,maximumAge:5000})}catch(e){}
   ts.push(setTimeout(function(){if(!best)G.getCurrentPosition(ok,bad,{enableHighAccuracy:false,timeout:12000,maximumAge:30000})},4000));
-  ts.push(setTimeout(function(){if(best)end(function(){cb(best,ds(best))})},12000));
-  ts.push(setTimeout(function(){end(function(){best?cb(best,ds(best)):er({code:3})})},20000))}
+  ts.push(setTimeout(function(){if(best)end(function(){cb(best,ds(best))})},slow?30000:12000));
+  ts.push(setTimeout(function(){end(function(){best?cb(best,ds(best)):er({code:3})})},slow?60000:20000))}
 /* وردية عدّت نص الليل: الانصراف بيتسجل على يوم الحضور (مسموح لحد 4 ساعات بعد ميعاد نهايتها) */
 function shOpen(d,i,h){if(!i||dAdd(d,1)!==today())return false;return 1440+mins(nowT())-mins(i)<=Math.min(1080,Math.round((+h||8)*60)+240)}
 function isOpen(a){return!!(a&&a.i&&!a.o&&!a.leave&&shOpen(a.d,a.i,sD(stg(a.uid),a.d).h))}
@@ -474,7 +476,7 @@ function openRec(){var t=TD||atD(me.uid,today());if(t)return t;var y=atD(me.uid,
 function geoErr(e){return e.code===1?"إنت رفضت إذن الموقع، فعّله من إعدادات المتصفح":e.code===2?"الموقع مش متاح دلوقتي، افتح الـGPS":"انتهت المهلة، جرّب تاني"}
 function roleOpts(v){return Object.keys(ROLES).map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+">"+ROLES[k]+"</option>"}).join("")}
 function brOpts(v){return'<option value="">غير محدد</option><option value="free"'+(v==="free"?" selected":"")+'>بدون قيد (أي مكان)</option>'+Object.keys(BR).map(function(k){return'<option value="'+k+'"'+(k===v?" selected":"")+">"+esc(BR[k].name)+"</option>"}).join("")}
-function offTag(a){var f=function(n,c,t){if(typeof c!=="number"||!t||!t.toDate)return"";return'<div class="note">📴 '+n+" أوفلاين بساعة الموبايل، ووصل السيرفر "+esc(fmt(t))+"</div>"};return f("حضور",a.cts,a.ts)+f("انصراف",a.octs,a.ots)}
+function offTag(a){var f=function(n,c,t){if(typeof c!=="number"||!t||!t.toDate)return"";return'<div class="note">📴 '+n+" أوفلاين بساعة الموبايل، ووصل السيرفر "+esc(fmt(t))+"</div>"};return f("حضور",a.cts,a.ts)+f("انصراف",a.octs,a.ots)+(offQ(a).length?'<span class="tg or">مستني مراجعة</span>':"")}
 function locTxt(a){var f=function(g){return g?(g.fld?"🛰️ خارج المقر"+(g.fn?" - "+g.fn:"")+(g.dist!=null?" ("+g.dist+" م)":""):g.dist!=null?g.dist+" م":"مسجل"):""};return esc([a.g?"حضور "+f(a.g):"",a.go?"انصراف "+f(a.go):""].filter(Boolean).join(" / ")||"-")+(a.rep?'<div class="note">📝 '+esc(a.rep)+"</div>":"")+offTag(a)}
 function openInc(id){
   var s=stg(id),role=$("ro_"+id).value,h="<b>حوافز "+esc((U[id]||{}).name)+" — "+ROLES[role]+"</b>",g="";
@@ -564,7 +566,7 @@ function startEmp(){
     if(k==="in"?t:(!t||t.o||t.leave))return drawMe();
     if(k==="out")d=t.d;
     var ref=db.collection("att").doc(id+"_"+d),pre=tmo(ref.get({source:"server"}),8000).then(function(s){return{s:s}},function(e){return{e:e}});
-    bz(1,"جاري التسجيل...");
+    GDV=null;bz(1,"جاري التسجيل...");
     locate(function(g){bz(1,"جاري التسجيل...");pre.then(function(r){
       if(r.e&&r.e.code!=="permission-denied"){bz(0);return offAct(k,{g:g})}
       if(r.s&&r.s.exists&&(k==="in"||r.s.data().o)){bz(0);return alert(k==="in"?"حضورك متسجل النهارده":"انصرافك متسجل")}
@@ -580,11 +582,11 @@ function startEmp(){
   $("co").onclick=function(){act("out")};
   $("wd").value=today();
   $("wb").onclick=function(){
-    var role=(ST[id]||{}).role,d=$("wd").value||today(),nt=$("wn").value.trim(),cu=$("wc").value.trim(),b=db.batch(),n=0,nm=(U[id]||{}).name||me.email;
-    function add(type,hp,q){q=Math.floor(+q||0);if(q>0&&q<=200){b.set(db.collection("work").doc(),{uid:id,name:nm,d:d,type:type,hp:hp,qty:q,note:nt,cust:cu,st:"pending"});n++}}
+    var role=(ST[id]||{}).role,d=$("wd").value||today(),nt=$("wn").value.trim(),cu=$("wc").value.trim(),LW=[],n=0,nm=(U[id]||{}).name||me.email;
+    function add(type,hp,q){q=Math.floor(+q||0);if(q>0&&q<=200){LW.push({col:"work",data:{uid:id,name:nm,d:d,type:type,hp:hp,qty:q,note:nt,cust:cu,st:"pending"},label:"🔧 "+TL[type]+" × "+q+" — "+cu});n++}}
     if(isT(role)||role==="sales"){HP.forEach(function(k){add(role==="sales"?"sale":"inst",k[0],$("w_"+k[0]).value)});if(isT(role))add("maint","",$("w_m").value)}
     if(!cu)return alert("اكتب اسم العميل");if(!n)return alert("اكتب عدد في خانة واحدة على الأقل (لحد 200)");
-    b.commit().then(function(){document.querySelectorAll("#wg input").forEach(function(i){i.value=""});$("wn").value="";$("wc").value="";alert("اتسجل وبانتظار اعتماد الإدارة، وبعدها بيتحسب على مرتبك")}).catch(function(e){alert("تعذر التسجيل: "+e.message)})};
+    outAll(LW).then(function(R){document.querySelectorAll("#wg input").forEach(function(i){i.value=""});$("wn").value="";$("wc").value="";alert(R.off?OFM:"اتسجل وبانتظار اعتماد الإدارة، وبعدها بيتحسب على مرتبك")}).catch(function(e){alert("تعذر التسجيل: "+e.message)})};
   $("rq").onclick=function(){var t=$("rt").value,a=+$("ra").value,d1=$("rd1").value,d2=$("rd2").value||d1;
     if(t==="leave"&&!d1)return alert("اختار تاريخ الإجازة");if(t==="abs"&&!d1)return alert("اختار تاريخ الغياب");if(t==="perm"&&(!d1||!(+$("rh").value>0&&+$("rh").value<=8)))return alert("اختار تاريخ الإذن وعدد الساعات (لحد 8)");
     if(t==="advance"&&!(a>0))return alert("اكتب مبلغ السلفة");if(t==="advance"&&stg(id).net&&a>stg(id).net/2)return alert("الحد الأقصى للسلفة نص المرتب ("+stg(id).net/2+" ج)");
@@ -600,7 +602,7 @@ function drawMe(){mload($("mm").value);
   var R=[["الصافي الأساسي",P.s.net,""],["الإضافي ("+r2(P.otH)+" ساعة)",P.op,"+"],["حوافز ("+P.cnt+")",P.inc,"+"],["مكافآت",P.bon,"+"],["حافز الانتظام ("+ATT_PCT+"%)",P.att||0,"+"],["خصم التأخير والانصراف المبكر ("+hm(P.lm)+lateNote(P)+")",P.ld,"-"],["خصم الغياب ("+P.ab+" يوم"+absNote(P)+")",P.ad,"-"],["خصومات ثابتة",P.s.d,"-"],["سلف",P.adv-(P.pn||0),"-"],["جزاءات",P.pn||0,"-"]];
   $("mt").innerHTML=R.map(function(r){return"<tr><td>"+r[0]+'</td><td class="'+(r[1]&&r[2]=="-"?"neg":r[1]&&r[2]=="+"?"pos":"")+'">'+(r[1]&&r[2]?r[2]+" ":"")+money(r[1])+"</td></tr>"}).join("")+"<tr><td><b>المستحق المتوقع</b></td><td><b>"+money(P.tot)+"</b></td></tr>";$("bigtot").textContent=rdy?money(P.tot):"⏳ جاري التحميل";$("bignow").textContent=rdy?money(accr(P,m)):"⏳";heroU();var ev=EV[m+"_"+id],tg=P.s.tb>0&&P.dy!=null?" · التارجت: "+(P.s.tw?P.cnt+"/"+P.s.tw+" شغل ":"")+(P.s.ta?P.dy+"/"+P.s.ta+" يوم ":"")+(P.tg?"✓ اتحقق":""):"";$("evn").textContent=(ev?"تقييمك: "+ev.score+"/10"+(ev.note?" — "+ev.note:""):"")+tg+(P.s.role==="sales"&&P.ach!=null?(P.s.tt>0?" · تحقيق التارجت "+P.cnt+"/"+P.s.tt+" جهاز ("+Math.round(P.ach)+"%) — الحد الأدنى "+P.s.thr+"% والصرف الكامل من "+P.s.hi+"%":""):"");
   var rows=AT.filter(function(a){return a.d.slice(0,7)===m}).sort(function(a,b){return a.d<b.d?1:-1});otSend(id,rows,P.s);
-  $("myl").innerHTML=rows.map(function(a){var c=calc(a,P.s);return"<tr><td>"+esc(a.d)+"</td><td>"+esc(a.leave?"إجازة":a.i)+"</td><td>"+esc(a.o||"-")+"</td><td>"+(c.late?hm(c.late):"0")+(c.early>30&&!a.ex?" | مبكر "+hm(c.early):"")+"</td><td>"+otTxt(c)+"</td></tr>"}).join("")||'<tr><td colspan="5">مفيش تسجيلات</td></tr>';
+  $("myl").innerHTML=rows.map(function(a){var c=calc(a,P.s);return"<tr><td>"+esc(a.d)+"</td><td>"+esc(a.leave?"إجازة":a.i)+(offQ(a).length?' <span class="tg or">📴 مستني مراجعة</span>':"")+"</td><td>"+esc(a.o||"-")+"</td><td>"+(c.late?hm(c.late):"0")+(c.early>30&&!a.ex?" | مبكر "+hm(c.early):"")+"</td><td>"+otTxt(c)+"</td></tr>"}).join("")||'<tr><td colspan="5">مفيش تسجيلات</td></tr>';
   drawMeX(id,m,P);if(typeof drawEN==="function")drawEN();
   var inM=function(x){return x.d.slice(0,7)===m},F=ADV.filter(function(x){return advPart(x,m)>0}).map(function(x){return{l:x.inst>1?"سلفة (قسط "+(ym(m)-ym(x.d)+1)+"/"+x.inst+")":"سلفة",x:Object.assign({},x,{amount:r2(advPart(x,m))})}}).concat(BON.filter(inM).map(function(x){return{l:"مكافأة",x:x}})).concat(PEN.filter(inM).map(function(x){return{l:"جزاء",x:x}})).sort(function(a,b){return a.x.d<b.x.d?1:-1});
   $("myf").innerHTML=F.map(function(o){return"<tr><td>"+o.l+"</td><td>"+esc(o.x.d)+"</td><td>"+o.x.amount+"</td><td>"+esc(o.x.note)+"</td></tr>"}).join("")||'<tr><td colspan="4">مفيش سلف أو مكافآت</td></tr>';
@@ -927,7 +929,7 @@ var CL={},PS={},RPR=[];
 function redraw(){if(isAdmin)drawAll();else drawMe()}
 function CLX(q){unsubs.push(db.collection("closures").onSnapshot(function(s){CL={};s.forEach(function(d){CL[d.id]=d.data()});redraw()},NO));if(q)unsubs.push(q.onSnapshot(function(s){PS={};s.forEach(function(d){var x=d.data();PS[x.uid+"_"+x.m]=x});redraw()},NO))}
 $("a3").insertAdjacentHTML("afterbegin",'<div class="c"><button class="b" id="cm">🔒 إقفال الشهر</button> <button class="b s" id="rm">فتح الشهر (صاحب الحساب)</button> <b id="cs" class="note"></b><div class="note">إقفال الشهر بيثبّت المرتبات ومحدش يقدر يعدل في حضور أو سلف أو شغل الشهر ده. تقدر تقفل الشهور اللي خلصت بس.</div></div>');
-$("cm").onclick=function(){var m=$("pm").value;if(!PERM.pay)return;if(m>=today().slice(0,7))return alert("تقدر تقفل الشهور اللي خلصت بس");if(CL[m])return alert("الشهر مقفول بالفعل");if(!mReady(m)||!RQL||!DIRK)return alert("جاري تحميل بيانات الشهر، استنى ثانية وجرّب تاني. لو اتكررت، اتأكد إن قواعد Firestore الجديدة مرفوعة");if(!confirm("إقفال شهر "+m+"؟ الأرقام هتتثبت ومحدش هيقدر يعدل فيه."))return;
+$("cm").onclick=function(){var m=$("pm").value;if(!PERM.pay)return;if(m>=today().slice(0,7))return alert("تقدر تقفل الشهور اللي خلصت بس");if(CL[m])return alert("الشهر مقفول بالفعل");var opn=offPend(m).length;if(opn)return alert("فيه "+opn+" تسجيل أوفلاين في الشهر ده مستني مراجعة. راجعهم من تاب «الأوفلاين» الأول");if(!mReady(m)||!RQL||!DIRK)return alert("جاري تحميل بيانات الشهر، استنى ثانية وجرّب تاني. لو اتكررت، اتأكد إن قواعد Firestore الجديدة مرفوعة");if(!confirm("إقفال شهر "+m+"؟ الأرقام هتتثبت ومحدش هيقدر يعدل فيه."))return;
   var b=db.batch();ids().forEach(function(id){var P=payCalc(id,m);b.set(db.collection("payslips").doc(m+"_"+id),{uid:id,name:U[id].name,m:m,net:P.s.net,ded:P.s.d,op:P.op,otH:P.otH,inc:P.inc,cnt:P.cnt,bon:P.bon,ld:P.ld,lm:P.lm,ab:P.ab,ad:P.ad,adv:P.adv,pn:P.pn||0,att:P.att||0,tot:P.tot})});
   b.set(db.collection("closures").doc(m),{m:m,by:me.email,at:firebase.firestore.FieldValue.serverTimestamp()});
   b.commit().then(function(){AUD("إقفال شهر",null,m)}).catch(function(e){alert("تعذر الإقفال: "+e.message)})};
@@ -945,7 +947,7 @@ function drawRp(){mload($("rp_m").value);var m0=$("rp_m").value||today().slice(0
   var bars=function(t,i,u){var mx=Math.max.apply(null,RPR.map(function(r){return+r[i]||0}).concat(1));return"<b>"+t+"</b>"+RPR.map(function(r){var v=+r[i]||0;return'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px"><span style="width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(r[0])+'</span><div style="flex:1;background:var(--bd);border-radius:6px;height:10px"><div style="width:'+v/mx*100+'%;height:10px;border-radius:6px;background:var(--cy)"></div></div><span style="min-width:55px">'+v+u+"</span></div>"}).join("")};$("rp_g").innerHTML=bars("الحوافز",6," ج")+'<div style="height:14px"></div>'+bars("أيام الغياب",2," يوم");
   $("rp_b").style.display=PERM&&PERM.owner?"":"none"}
 $("rp_x").onclick=function(){var csv="\ufeff"+[["الموظف","أيام حضور","أيام غياب","دقائق تأخير","ساعات إضافي","شغل معتمد","حوافز","المستحق"]].concat(RPR).map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n");var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="report-"+$("rp_m").value+".csv";a.click()};
-$("rp_b").onclick=function(){var C=["users","settings","att","advances","bonuses","requests","work","branches","holidays","closures","payslips","admins","penalties","perms","evals","devices","fixreqs","visits","shifts","objections","announcements","directory","audit","sched"],bad=[];
+$("rp_b").onclick=function(){var C=["users","settings","att","advances","bonuses","requests","work","branches","holidays","closures","payslips","admins","penalties","perms","evals","devices","fixreqs","visits","shifts","objections","announcements","directory","audit","sched","config"],bad=[];
   Promise.all(C.map(function(c){return db.collection(c).get().then(function(s){var o={};s.forEach(function(d){o[d.id]=d.data()});return o}).catch(function(){bad.push(c);return{}})})).then(function(r){if(bad.length)alert("⚠️ النسخة ناقصة، ماتحملش: "+bad.join("، "));var o={};C.forEach(function(c,i){o[c]=r[i]});var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="backup-"+today()+".json";a.click();AUD("نسخة احتياطية",null,"")})};
 /* تنبيه الغياب */
 document.querySelector(".tabs").insertAdjacentHTML("beforebegin",'<div id="abx" class="c" style="display:none"></div>');
@@ -1134,7 +1136,7 @@ if(x.sds){var id=pfId,o={};for(var i=0;i<7;i++){var t=$("sd_t"+i).value,h=+$("sd
 db.collection("settings").doc(id).set({shd:o},{mergeFields:["shd"]}).then(function(){AUD("تعديل ورديات الأيام",id,JSON.stringify(o));alert("اتحفظت الورديات")}).catch(function(e){alert("تعذر الحفظ: "+e.message)})}
 if(x.smt){var i2=pfId,o2={};o2[pfM]=+$("pf_mt").value||0;db.collection("settings").doc(i2).set({mt:o2},{merge:true}).then(function(){AUD("تعديل تارجت مبيعات الشهر",i2,pfM+" | "+o2[pfM])}).catch(function(e){alert("تعذر الحفظ: "+e.message)})}
 if(x.obs){var d=$("ob_d").value,n=$("ob_n").value.trim();if(!d||!n)return alert("اختار اليوم واكتب سبب الاعتراض");b.disabled=true;
-db.collection("objections").add({uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:d,note:n,status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){$("ob_n").value="";alert("اتبعت اعتراضك للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})}
+outAdd("objections",{uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:d,note:n,status:"pending"},"at","✋ اعتراض "+d).then(function(R){$("ob_n").value="";alert(R.off?OFM:"اتبعت اعتراضك للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})}
 if(x.oa||x.orj){var ok=!!x.oa,oid=x.oa||x.orj,o3=OB.filter(function(q){return q.id===oid})[0]||{},r=prompt("رد على الموظف (اختياري)")||"";
 db.collection("objections").doc(oid).update({status:ok?"approved":"rejected",reply:r,by:me.email}).then(function(){AUD(ok?"قبول اعتراض حضور":"رفض اعتراض حضور",o3.uid,o3.d);notify(o3.uid,ok?"✅ تم قبول اعتراضك":"✖️ تم رفض اعتراضك","يوم "+o3.d+(r?" — "+r:""))}).catch(function(e){alert("تعذر التنفيذ: "+e.message)})}
 });
@@ -1170,7 +1172,7 @@ if(t==="leave"){if(!v("lv_1"))return alert("اختار تاريخ بداية ا�
 if(t==="advance"){var a=+v("ad_a"),net=stg(id).net;if(!(a>0))return alert("اكتب مبلغ السلفة");if(net&&a>net/2)return alert("الحد الأقصى للسلفة نص المرتب ("+net/2+" ج)");o.amount=a;o.inst=Math.min(12,Math.max(1,Math.floor(+v("ad_i")||1)));o.note=v("ad_n").trim()}
 if(t==="abs"){if(!v("ab_1"))return alert("اختار تاريخ الغياب");o.d1=v("ab_1");o.d2=v("ab_2")||o.d1;if(o.d2<o.d1)return alert("تاريخ النهاية قبل البداية");o.note=v("ab_n").trim()}
 if(t==="perm"){var h=+v("pm_h");if(!v("pm_d")||!(h>0&&h<=8))return alert("اختار يوم الإذن وعدد الساعات (لحد 8)");o.d1=o.d2=v("pm_d");o.hrs=h;o.pos=v("pm_p");o.note=v("pm_n").trim()}
-b.disabled=true;db.collection("requests").add(o).then(function(){["lv_1","lv_2","lv_n","ad_a","ad_n","pm_d","pm_h","pm_n","ab_1","ab_2","ab_n"].forEach(function(i){$(i).value=""});alert("اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})});
+b.disabled=true;outAdd("requests",o,"","📤 طلب "+({leave:"إجازة",advance:"سلفة",abs:"إذن غياب",perm:"إذن بالساعات"}[t]||"")).then(function(R){["lv_1","lv_2","lv_n","ad_a","ad_n","pm_d","pm_h","pm_n","ab_1","ab_2","ab_n"].forEach(function(i){$(i).value=""});alert(R.off?OFM:"اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})});
 /* ===== v13: حذف نهائي + طلب إعادة تفعيل + ربط الحساب بأول جهاز ===== */
 document.head.insertAdjacentHTML("beforeend",'<style>body.gated #emp,body.gated #bn{display:none!important}#gt{display:none;max-width:460px;margin:18px auto}body.gated #gt{display:block}</style>');
 $("emp").insertAdjacentHTML("afterend",'<div id="gt" class="c ctr"></div>');
@@ -1274,10 +1276,10 @@ d.innerHTML='<div class="c"><b>📋 جدولي ورصيدي</b><div id="sc_i" st
 $("emp").appendChild(d);
 $("fx_s").onclick=function(){var D=$("fx_d").value,i=$("fx_i").value,o=$("fx_o").value,r=$("fx_r").value.trim(),mn=dAdd(today(),-31);
  if(!D||D>today()||D<mn)return alert("اختار يوم من آخر 31 يوم");if(!i&&!o)return alert("اكتب وقت الحضور أو الانصراف");if(!r)return alert("اكتب السبب");
- this.disabled=true;var b=this;db.collection("fixreqs").add({uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:D,i:i,o:o,reason:r,status:"pending",at:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){["fx_d","fx_i","fx_o","fx_r"].forEach(function(k){$(k).value=""});alert("اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})};
+ this.disabled=true;var b=this;outAdd("fixreqs",{uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:D,i:i,o:o,reason:r,status:"pending"},"at","🛠️ طلب تصحيح حضور "+D).then(function(R){["fx_d","fx_i","fx_o","fx_r"].forEach(function(k){$(k).value=""});alert(R.off?OFM:"اتبعت الطلب للإدارة")}).catch(function(e){alert("تعذر الإرسال: "+e.message)}).then(function(){b.disabled=false})};
 $("v_s").onclick=function(){var dr=stg(me.uid).role==="driver",p=$("v_p").value.trim(),k0=+$("v_k0").value||0,k1=+$("v_k1").value||0;if(!p)return alert("اكتب "+(dr?"الوجهة":"اسم العميل"));if(dr&&k1&&k1<k0)return alert("عداد النهاية أقل من البداية");
- var o={uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:today(),kind:dr?"trip":"visit",p:p,res:$("v_r").value.trim(),at:firebase.firestore.FieldValue.serverTimestamp()};if(dr){o.k0=k0;o.k1=k1}else{var cn=$("v_cn").value.trim();if(cn)o.cn=cn.slice(0,30)}
- db.collection("visits").add(o).then(function(){["v_p","v_r","v_cn","v_k0","v_k1"].forEach(function(k){$(k).value=""})}).catch(function(e){alert("تعذر التسجيل: "+e.message)})};
+ var o={uid:me.uid,name:(U[me.uid]||{}).name||me.email,d:today(),kind:dr?"trip":"visit",p:p,res:$("v_r").value.trim()};if(dr){o.k0=k0;o.k1=k1}else{var cn=$("v_cn").value.trim();if(cn)o.cn=cn.slice(0,30)}
+ outAdd("visits",o,"at",(dr?"🚗 مشوار ":"📍 زيارة ")+p).then(function(R){if(R.off)alert(OFM);["v_p","v_r","v_cn","v_k0","v_k1"].forEach(function(k){$(k).value=""})}).catch(function(e){alert("تعذر التسجيل: "+e.message)})};
 $("et").innerHTML=ES.map(function(e){return'<button data-e="'+e[0]+'">'+e[1]+"</button>"}).join("");drawX()};
 function drawX(){if(!$("fx_l")||isAdmin||!me)return;var id=me.uid,m=today().slice(0,7),s=stg(id),dr=s.role==="driver",n=lateCnt(id,m),rem=Math.max(0,s.lb-lvUsed(id)),d1=dAdd(today(),7);
  $("fx_l").innerHTML=FX.slice().sort(function(a,b){return tm(b)-tm(a)}).map(function(r){return"<tr><td>"+esc(r.d)+"</td><td>"+esc((r.i||"-")+" / "+(r.o||"-"))+"</td><td>"+stN(r.status)+"</td></tr>"}).join("")||'<tr><td colspan="3">لا يوجد</td></tr>';
@@ -1336,41 +1338,151 @@ $("rp_x").onclick=function(){if(rpOK())xlsx([RPH].concat(rpRows()),"report-"+$("
 $("rp_x").insertAdjacentHTML("afterend",' <button class="b s" id="rp_c2">CSV</button>');
 $("rp_c2").onclick=function(){if(!rpOK())return;var csv="\ufeff"+[RPH].concat(rpRows()).map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"'}).join(",")}).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="report-"+$("rp_m").value+".csv";a.click()};
 
-/* ===== v15: تسجيل حضور وانصراف أوفلاين (بيتحفظ على الجهاز ويتبعت لما النت يرجع) ===== */
-function oqK(){return"oq_"+(me&&me.uid)}function ocK(){return"oc_"+(me&&me.uid)}
-function oqGet(){try{return JSON.parse(localStorage.getItem(oqK())||"[]")}catch(e){return[]}}
-function oqSet(a){try{localStorage.setItem(oqK(),JSON.stringify(a))}catch(e){}}
+/* ===== نظام الأوفلاين =====
+   كل حاجة الموظف بيسجلها من غير نت بتتحفظ على الموبايل بوقتها وتتبعت لوحدها، حتى لو التطبيق مقفول (أندرويد).
+   التسجيل اللي وصل في وقته بيتحسب عادي، واللي اتأخر أو ساعته مشكوك فيها بيستنى مراجعة الإدارة. */
+var CFG={mins:60,nogps:false},OFF_FROM="2026-12-17",OFM="📴 اتحفظ على الموبايل وهيتبعت لوحده لما النت يرجع";
+function lsN(k){try{return+localStorage.getItem(k)||0}catch(e){return 0}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function cfgL(){unsubs.push(db.collection("config").doc("offline").onSnapshot(function(d){var x=d.exists?d.data():{};CFG={mins:x.mins==null?60:Math.max(0,+x.mins||0),nogps:!!x.nogps};redraw()},NO))}
+/* --- مراقبة ساعة الموبايل: أعلى وقت اتشاف، وأي رجوع لورا والتطبيق مفتوح --- */
+var TK0=Date.now()-performance.now(),HW=lsN("hw"),JB=lsN("jb"),HWS=0;
+function clkTick(){var c=Date.now()-performance.now(),n=NOW();
+  if(c<TK0-60000){JB+=Math.round((TK0-c)/6e4);lsS("jb",JB);TK0=c;if(navigator.onLine)syncClock()}else if(c>TK0)TK0=c;
+  if(n>HW){HW=n;if(n-HWS>60000){HWS=n;lsS("hw",HW)}}
+  if(me&&!isAdmin){var q=oqGet(),ch=0;q.forEach(function(x){var f=Math.round((x.ms-n)/6e4);if(f>3&&!(x.oi&&x.oi.fu>=f)){(x.oi=x.oi||{}).fu=f;ch=1}});if(ch)oqSet(q)}}
+function clkSync(){HW=NOW();JB=0;lsS("hw",HW);lsS("jb",0)}
+setInterval(clkTick,15000);clkTick();
+function offInfo(){clkTick();var n=NOW(),o={lo:LST||0,of:OFFS},x=Math.round((Math.max(LST,HW)-n)/6e4);if(x>3)o.rb=x;if(JB>=2)o.jb=JB;if(GDV!=null&&Math.abs(GDV)>=4&&Math.abs(GDV)<=4320)o.gd=GDV;return o}
+/* --- أسباب المراجعة (بتتحسب عند الإدارة) --- */
+function hmT(t){var c=cai(t);return c.hour+":"+c.minute}
+function offWhy(k,c,t,oi){var L=[],i=k==="in",dl=Math.max(0,Math.round((t-c)/6e4));oi=oi||{};
+  if(CFG.mins===0)L.push("كل تسجيل أوفلاين بيتراجع (وصل بعد "+hm(dl)+")");else if(dl>CFG.mins)L.push("وصل السيرفر بعد "+hm(dl));
+  if(oi.ng)L.push("من غير تحديد موقع");
+  if(oi.rb>0)L.push("ساعة الموبايل كانت راجعة "+hm(oi.rb)+" عن آخر استخدام للتطبيق");
+  if(oi.jb>0&&i)L.push("ساعة الموبايل اترجعت "+hm(oi.jb)+" والتطبيق مفتوح");
+  if(oi.gd&&(i?oi.gd>=4:oi.gd<=-4))L.push("وقت الـGPS ساعتها كان "+hmT(c+oi.gd*6e4));
+  if(oi.sk&&(i?oi.sk>=3:oi.sk<=-3))L.push("ساعة الموبايل "+(oi.sk>0?"متأخرة ":"متقدمة ")+hm(Math.abs(oi.sk))+" عن السيرفر");
+  if(oi.fu&&!i)L.push("وقت الانصراف كان سابق الساعة الحقيقية بـ "+hm(oi.fu));
+  return L}
+function offP(a){var R=[];if(!a||a.leave)return R;[["in",a.cts,a.ts,a.oi,a.ofk],["out",a.octs,a.ots,a.ooi,a.ofo]].forEach(function(x){if(typeof x[1]!=="number"||!x[2]||!x[2].toMillis)return;var t=x[2].toMillis();R.push({k:x[0],c:x[1],t:t,oi:x[3]||{},ck:x[4]||"",why:a.d>=OFF_FROM?offWhy(x[0],x[1],t,x[3]):[]})});return R}
+function offQ(a){return offP(a).filter(function(x){return!x.ck&&x.why.length})}
+function offPend(m){var R=[];AT.forEach(function(a){if(m&&a.d.slice(0,7)!==m)return;if(typeof a.cts!=="number"&&typeof a.octs!=="number")return;offQ(a).forEach(function(x){R.push({a:a,x:x})})});return R}
+/* --- التخزين على الموبايل: نسختين (localStorage + IndexedDB) --- */
+function oqK(){return"oq_"+(me&&me.uid)}function ocK(){return"oc_"+(me&&me.uid)}function obK(){return"ob_"+(me&&me.uid)}
+function jGet(k){try{return JSON.parse(localStorage.getItem(k)||"[]")||[]}catch(e){return[]}}
+function jSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function oqGet(){return jGet(oqK())}function oqSet(a){return jSet(oqK(),a)}
+function obGet(){return jGet(obK())}function obSet(a){return jSet(obK(),a)}
 function ocGet(){try{return JSON.parse(localStorage.getItem(ocK()))}catch(e){return null}}
-function ocSave(){if(!me||isAdmin)return;try{var id=me.uid,b=(ST[id]||{}).branch;if(!b||(b!=="free"&&!BR[b]))return;var m=today().slice(0,7),ds=AT.filter(function(a){return a.d.slice(0,7)===m&&((a.g&&a.g.fld)||(a.go&&a.go.fld))}),t=openRec(),s=stg(id);
- localStorage.setItem(ocK(),JSON.stringify({b:b,br:b==="free"?null:BR[b],fld:!!s.fld,fmx:s.fmx||0,fd:ds.length,fl:ds.some(function(a){return a.d===today()}),rr:!!s.rr,h:t?sD(s,t.d).h:s.h,td:t?{d:t.d,i:t.i,o:t.o}:null,at:NOW()}))}catch(e){}}
-var _dM5=drawMe;drawMe=function(){try{oqTD()}catch(e){}_dM5();try{ocSave();oqFlush();oqUI()}catch(e){}};
-function oqTD(){if(navigator.onLine||!me||isAdmin)return;var C=ocGet()||{},d=today(),b=C.td&&C.td.d===d?{i:C.td.i,o:C.td.o||""}:null;oqGet().forEach(function(x){if(x.d!==d)return;if(x.k==="in")b={i:x.t,o:""};else if(b)b.o=x.t});if(b)TD={uid:me.uid,d:d,i:b.i,o:b.o,name:(U[me.uid]||{}).name||me.email}}
-function oqUI(){var n=me&&!isAdmin?oqGet().length:0,d=$("oqn");if(!d){d=document.createElement("div");d.id="oqn";d.style.cssText="position:fixed;bottom:84px;right:12px;left:12px;background:#92400e;color:#fff;padding:8px 12px;border-radius:10px;font-size:13px;z-index:60;text-align:center;display:none";document.body.appendChild(d)}
- d.style.display=n?"block":"none";d.textContent="📴 فيه "+n+" تسجيل محفوظ على جهازك، هيتبعت أول ما النت يرجع"}
-function offAct(k,pre){var C=ocGet(),q=oqGet(),d=today();if(C&&k==="out"){var L0=(C.td?[{d:C.td.d,i:C.td.i,o:C.td.o}]:[]).concat(q.filter(function(x){return x.k==="in"}).map(function(x){return{d:x.d,i:x.t,o:""}})).filter(function(x){return!x.o&&!q.some(function(y){return y.k==="out"&&y.d===x.d})}),tn=L0.some(function(x){return x.d===d});if(!tn)L0.forEach(function(x){if(shOpen(x.d,x.i,C.h))d=x.d})}
- if(LST&&NOW()<LST-180000){errLog("ساعة الموبايل راجعة لورا");return alert("ساعة الموبايل مش مظبوطة. شغّل «الوقت والتاريخ تلقائي» من إعدادات الموبايل وجرّب تاني")}if(!C||!C.b)return alert("لازم تفتح التطبيق وإنت أونلاين مرة واحدة على الأقل قبل ما تسجل أوفلاين");
+function oqN(){return me&&!isAdmin?oqGet().length+obGet().length:0}
+function ocSave(){if(!me||isAdmin)return;try{var id=me.uid,b=(ST[id]||{}).branch;if(!b||(b!=="free"&&!BR[b]))return;var m=today().slice(0,7),ds=atM(id,m).filter(function(a){return(a.g&&a.g.fld)||(a.go&&a.go.fld)}),t=openRec(),s=stg(id),nm=(U[id]||{}).name||(ocGet()||{}).nm||"";
+ localStorage.setItem(ocK(),JSON.stringify({b:b,br:b==="free"?null:BR[b],nm:nm,ng:CFG.nogps,fld:!!s.fld,fmx:s.fmx||0,fd:ds.length,fl:ds.some(function(a){return a.d===today()}),rr:!!s.rr,h:t?sD(s,t.d).h:s.h,td:t?{d:t.d,i:t.i,o:t.o}:null,at:NOW()}))}catch(e){}}
+/* IndexedDB: نفس التسجيلات بالشكل اللي الـService Worker يقدر يبعته لوحده */
+function jdb(f){return new Promise(function(a,b){try{var q=indexedDB.open("oqdb",1);q.onupgradeneeded=function(){q.result.createObjectStore("jobs",{keyPath:"id"})};q.onerror=function(){b(q.error)};q.onsuccess=function(){var d=q.result,t=d.transaction("jobs","readwrite"),r=f(t.objectStore("jobs"));t.oncomplete=function(){d.close();a(r&&r.result)};t.onerror=function(){d.close();b(t.error)}}}catch(e){b(e)}})}
+function bgReg(){try{if(SWR&&SWR.sync)SWR.sync.register("oq").catch(NO)}catch(e){}}
+function jobPut(j){j.uid=me.uid;j.cfg={p:FB_CONFIG.projectId,k:FB_CONFIG.apiKey};j.done=0;return jdb(function(s){return s.put(j)}).then(bgReg).catch(NO)}
+function jobDel(id){return jdb(function(s){return s.delete(id)}).catch(NO)}
+function attData(x){var id=me.uid,o;if(x.k==="in"){o={dv:x.dv,uid:id,name:x.nm||(U[id]||{}).name||me.email,d:x.d,i:x.t,o:"",off:true,cts:x.ms};if(x.g)o.g=x.g;if(x.oi)o.oi=x.oi}else{o={o:x.t,octs:x.ms,off:true};if(x.g)o.go=x.g;if(x.rep)o.rep=x.rep;if(x.oi)o.ooi=x.oi}return o}
+function oqJob(x){return{id:x.id,op:x.k==="in"?"create":"update",path:"att/"+me.uid+"_"+x.d,data:attData(x),ts:x.k==="in"?"ts":"ots",label:(x.k==="in"?"حضور ":"انصراف ")+x.t,ms:x.ms,q:"oq",src:x}}
+function obJob(x){return{id:x.id,op:"create",path:x.col+"/"+x.id,data:x.data,ts:x.tsf,label:x.label,ms:x.ms,q:"ob",src:x}}
+/* مطابقة النسختين: اللي اتبعت والتطبيق مقفول بيتشال، واللي ضاع من التخزين الأول بيرجع */
+function oqRec(){if(!me||isAdmin)return Promise.resolve();var u=me.uid;return jdb(function(s){return s.getAll()}).then(function(L){if(!me||me.uid!==u||isAdmin)return;L=(L||[]).filter(function(j){return j.uid===u});
+  var q=oqGet(),b=obGet(),dn={},ch=0;L.forEach(function(j){if(j.done){dn[j.id]=1;jobDel(j.id);return}var T=j.q==="oq"?q:b;if(j.src&&!T.some(function(x){return x.id===j.id})){T.push(j.src);ch=1}});
+  var f=function(x){return!dn[x.id]};if(ch||Object.keys(dn).length){var bm=function(x,y){return x.ms-y.ms};oqSet(q.filter(f).sort(bm));obSet(b.filter(f).sort(bm));oqUI();drawMe()}}).catch(NO)}
+/* --- الواجهة عند الموظف --- */
+var _dM5=drawMe;drawMe=function(){try{oqTD()}catch(e){}_dM5();try{ocSave();oqFlush();oqUI();offRdy()}catch(e){}};
+function oqTD(){if(!me||isAdmin)return;var q=oqGet();if(navigator.onLine&&!q.length)return;var C=ocGet()||{},d=today(),b=TD&&TD.d===d?{i:TD.i,o:TD.o||""}:C.td&&C.td.d===d?{i:C.td.i,o:C.td.o||""}:null;q.forEach(function(x){if(x.d!==d)return;if(x.k==="in"){if(!b)b={i:x.t,o:""}}else if(b&&!b.o)b.o=x.t});if(b)TD=Object.assign({},TD&&TD.d===d?TD:{},{uid:me.uid,d:d,i:b.i,o:b.o,name:(U[me.uid]||{}).name||C.nm||me.email})}
+function oqUI(){var n=oqN(),d=$("oqn");if(!d){d=document.createElement("button");d.id="oqn";d.style.cssText="position:fixed;bottom:84px;right:12px;left:12px;background:#92400e;color:#fff;padding:10px 12px;border:0;border-radius:10px;font:inherit;font-size:13px;z-index:60;text-align:center;display:none;cursor:pointer";d.onclick=oqList;document.body.appendChild(d)}
+ d.style.display=n?"block":"none";d.textContent="📴 "+n+" مستني النت — اضغط للتفاصيل"}
+function box(h,f){var o=document.createElement("div");o.className="mdl";o.innerHTML='<div class="c" style="max-height:86vh;overflow:auto">'+h+"</div>";o.onclick=function(e){if(e.target===o||e.target.dataset.x){o.remove();return}if(f)f(e.target.dataset,o)};document.body.appendChild(o);return o}
+function oqList(){var rows=function(){return oqGet().map(function(x){return{t:(x.k==="in"?"✅ حضور ":"🏁 انصراف ")+x.t,d:x.d,s:"مستني النت"}}).concat(obGet().map(function(x){return{t:x.label,d:hmT(x.ms),s:x.err?"❌ "+x.err:"مستني النت",e:x.err?x.id:""}}))};
+  var R=rows();if(!R.length)return;box('<b>محفوظ على الموبايل</b><div class="dg" style="margin:10px 0">'+R.map(function(x){return"<div><span>"+esc(x.t)+'<br><small class="note">'+esc(x.d)+"</small></span><span>"+esc(x.s)+(x.e?' <button class="b s" data-del="'+esc(x.e)+'">حذف</button>':"")+"</span></div>"}).join("")+'</div><button class="b" data-snd="1">إرسال دلوقتي</button> <button class="b s" data-x="1">إغلاق</button><div class="note">ماتمسحش التطبيق ولا بيانات المتصفح قبل ما يتبعتوا.</div>',function(d,o){
+    if(d.snd){o.remove();if(!navigator.onLine)return alert("لسه مفيش نت. هيتبعتوا لوحدهم أول ما يرجع");oqFlush.b=0;obSet(obGet().map(function(x){delete x.err;return x}));oqFlush();toast("جاري الإرسال...")}
+    if(d.del){o.remove();obSet(obGet().filter(function(x){return x.id!==d.del}));jobDel(d.del);oqUI()}})}
+/* هل الموبايل جاهز يسجل من غير نت؟ */
+var GPP="";function gpChk(){try{if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(p){GPP=p.state;p.onchange=function(){GPP=p.state;offRdy()};offRdy()}).catch(NO)}catch(e){}}gpChk();
+function offMiss(){var C=ocGet(),L=[];if(!C||!C.b)L.push("افتح التطبيق والنت شغال لحد ما بياناتك تظهر");if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller)L.push("التطبيق لسه بيتحمل على الموبايل، اقفله وافتحه تاني والنت شغال");if(C&&C.b!=="free"&&(GPP==="denied"||GPP==="prompt"))L.push("اسمح للتطبيق بالموقع (Location)");return L}
+function offRdy(){if(!me||isAdmin)return;var h=$("dgb");if(!h)return;var n=$("ofr");if(!n){n=document.createElement("div");n.id="ofr";n.className="note";h.parentNode.appendChild(n)}var L=offMiss(),t=L.length?"⚠️ عشان التسجيل يشتغل من غير نت: "+L.join("، "):"✅ الموبايل جاهز يسجل من غير نت";if(n.textContent!==t)n.textContent=t}
+/* --- التسجيل من غير نت --- */
+function offAct(k,pre){var C=ocGet(),q=oqGet(),d=today();if(!C||!C.b)return alert("لازم تفتح التطبيق وإنت أونلاين مرة واحدة على الأقل قبل ما تسجل أوفلاين");
+ if(!pre)GDV=null;
+ if(k==="out"){var L0=(C.td?[{d:C.td.d,i:C.td.i,o:C.td.o}]:[]).concat(q.filter(function(x){return x.k==="in"}).map(function(x){return{d:x.d,i:x.t,o:""}})).filter(function(x){return!x.o&&!q.some(function(y){return y.k==="out"&&y.d===x.d})}),tn=L0.some(function(x){return x.d===d});if(!tn)L0.forEach(function(x){if(shOpen(x.d,x.i,C.h))d=x.d})}
  var hasIn=q.some(function(x){return x.k==="in"&&x.d===d})||!!(C.td&&C.td.d===d&&C.td.i),hasOut=q.some(function(x){return x.k==="out"&&x.d===d})||!!(C.td&&C.td.d===d&&C.td.o);
  if(k==="in"&&hasIn)return alert("حضورك متسجل النهارده");if(k==="out"&&!hasIn)return alert("سجّل حضور الأول");if(k==="out"&&hasOut)return alert("انصرافك متسجل النهارده");
- function fin(g,rep){if(k==="out"&&C.rr&&!rep)return askT("اكتب تقرير شغل النهارده (إجباري):","عملت إيه النهارده؟",function(v){fin(g,v.slice(0,500))});
-  var r=oqGet(),z={k:k,d:d,t:nowT(),ms:NOW(),g:g||null,dv:DV()};if(rep)z.rep=rep;r.push(z);oqSet(r);if(oqGet().length<r.length)return alert("تعذر الحفظ على الجهاز، مساحة الموبايل مليانة");oqUI();toast("📴 اتسجل على جهازك وهيتبعت لما النت يرجع");oqTD();drawMe()}
+ function fin(g,ng,rep){if(k==="out"&&C.rr&&!rep)return askT("اكتب تقرير شغل النهارده (إجباري):","عملت إيه النهارده؟",function(v){fin(g,ng,v.slice(0,500))});
+  var r=oqGet(),oi=offInfo(),z={id:"a"+Date.now().toString(36)+Math.random().toString(36).slice(2,8),k:k,d:d,t:nowT(),ms:NOW(),g:g||null,dv:DV(),nm:(U[me.uid]||{}).name||C.nm||"",oi:oi};if(ng)oi.ng=1;if(rep)z.rep=rep;r.push(z);
+  if(!oqSet(r)||oqGet().length<r.length)return alert("تعذر الحفظ على الجهاز، مساحة الموبايل مليانة");
+  jobPut(oqJob(z));var w=offWhy(k,z.ms,z.ms,oi).filter(function(){return CFG.mins!==0});
+  box('<div class="ctr"><div style="font-size:34px">📴</div><b>'+(k==="in"?"حضورك":"انصرافك")+' اتسجل على الموبايل</b><div class="clk" style="font-size:36px">'+z.t+'</div><div class="note">'+esc(d)+"</div><p>هيتبعت لوحده لما النت يرجع. ماتمسحش التطبيق ولا بيانات المتصفح قبلها.</p>"+(w.length?'<p class="err">الإدارة هتراجع التسجيل ده: '+esc(w.join("، "))+". خلي الوقت والتاريخ «تلقائي» من إعدادات الموبايل.</p>":"")+'<button class="b" data-x="1">تمام</button></div>');
+  oqTD();drawMe()}
  if(pre)return fin(pre.g);
  if(C.b==="free")return fin(null);
  if(!navigator.geolocation||!C.br)return alert("تعذر تحديد الموقع أو بيانات الفرع مش محفوظة، افتح التطبيق أونلاين مرة");
- if(BZ)return;bz(1,"بيتم تحديد موقعك...");var stop=function(m){bz(0);alert(m)};
+ if(BZ)return;bz(1,"بنحدد موقعك من غير نت، ممكن ياخد دقيقة. خليك في مكان مفتوح");var stop=function(m){bz(0);alert(m)};
  getPos(C.br,function(p,dd){var br=C.br,g=mkG(p,dd,br);
   if(dd<=br.r){bz(0);return fin(g)}
-  if(!C.fld)return stop("إنت برا نطاق "+br.name+": بعيد "+dd+" متر والمسموح "+br.r+" متر");if(C.fmx>0&&!C.fl&&C.fd>=C.fmx)return stop("وصلت الحد الأقصى للتسجيل من خارج المقر في الشهر، كلم الإدارة");
+  if(!C.fld)return stop("إنت برا نطاق "+br.name+": بعيد "+dd+" متر والمسموح "+br.r+" متر"+(g.acc>100?" (دقة الـGPS ضعيفة "+g.acc+" متر، جرّب في مكان مفتوح)":""));if(C.fmx>0&&!C.fl&&C.fd>=C.fmx)return stop("وصلت الحد الأقصى للتسجيل من خارج المقر في الشهر، كلم الإدارة");
   bz(0);askT("إنت برا نطاق "+br.name+" (بعيد "+dd+" متر).\nعشان تسجّل من خارج المقر اكتب مكان الشغل أو اسم العميل:","مكان الشغل أو العميل",function(n){g.fld=true;g.fn=n.slice(0,80);fin(g)})
- },function(e){stop("تعذر تحديد الموقع: "+geoErr(e))})}
+ },function(e){if(C.ng&&e.code!==1){bz(0);return askC("الموقع مش راضي يتحدد. تسجّل من غير موقع؟ التسجيل هيستنى مراجعة الإدارة.",function(){fin(null,1)})}stop("تعذر تحديد الموقع: "+geoErr(e)+(e.code===3?". اطلع مكان مفتوح وجرّب تاني":""))},1)}
 document.addEventListener("click",function(ev){var t=ev.target.closest&&ev.target.closest("#ci,#co");if(!t||isAdmin||!me||navigator.onLine)return;ev.stopImmediatePropagation();ev.preventDefault();offAct(t.id==="ci"?"in":"out")},true);
-function oqFlush(){if(!me||isAdmin||!navigator.onLine||oqFlush.b||!oqGet().length)return;oqFlush.b=1;var id=me.uid,F=firebase.firestore.FieldValue;
- (function nx(){var q=oqGet();if(!q.length){oqFlush.b=0;oqUI();return}var x=q[0],ref=db.collection("att").doc(id+"_"+x.d),p;
-  if(x.k==="in"){var o={dv:x.dv,uid:id,name:(U[id]||{}).name||me.email,d:x.d,i:x.t,o:"",ts:F.serverTimestamp(),off:true,cts:x.ms};if(x.g)o.g=x.g;p=ref.set(o).catch(function(e){if(e&&e.code==="permission-denied")return ref.get().then(function(s){if(!s.exists)throw e});throw e})}
-  else{var u={o:x.t,ots:F.serverTimestamp(),octs:x.ms,off:true};if(x.g)u.go=x.g;if(x.rep)u.rep=x.rep;p=ref.update(u).catch(function(e){if(e&&e.code==="permission-denied")return ref.get().then(function(s){if(!s.exists||!s.data().o)throw e});throw e})}
-  p.then(function(){var r=oqGet();r.shift();oqSet(r);oqUI();nx()}).catch(function(e){if(e&&(e.code==="permission-denied"||e.code==="not-found")){/* السيرفر رفض التسجيل: مايضيعش، بيتحول لطلب تصحيح عند الإدارة */
-    var nm2=x.k==="in"?"حضور":"انصراف";db.collection("fixreqs").add({uid:id,name:(U[id]||{}).name||me.email,d:x.d,i:x.k==="in"?x.t:"",o:x.k==="out"?x.t:"",reason:"تسجيل "+nm2+" أوفلاين السيرفر رفضه، اتحول لطلب تلقائي",status:"pending",at:F.serverTimestamp()}).then(function(){var r=oqGet();r.shift();oqSet(r);oqUI();alert("تسجيل "+nm2+" يوم "+x.d+" اتحول لطلب تصحيح عند الإدارة");nx()}).catch(function(){oqFlush.b=0})}else oqFlush.b=0})})()}
-addEventListener("online",function(){setTimeout(oqFlush,1500)});setInterval(function(){oqFlush();if(me&&!isAdmin)oqUI()},30000);
+/* --- باقي تسجيلات الموظف (شغل، زيارات، طلبات): رقم المستند بيتحدد من الأول، فلو اتبعت مرتين مايتكررش --- */
+function outAll(L){var its=L.map(function(x){var f=db.collection(x.col).doc();return{id:f.id,col:x.col,data:x.data,tsf:x.tsf||"",label:x.label,ms:NOW()}});
+  function park(){var r=obGet().concat(its);if(!obSet(r)||obGet().length<r.length)return Promise.reject(new Error("مساحة الموبايل مليانة"));its.forEach(function(i){jobPut(obJob(i))});oqUI();return Promise.resolve({off:true})}
+  if(!navigator.onLine)return park();
+  var b=db.batch();its.forEach(function(i){b.set(db.collection(i.col).doc(i.id),obDoc(i))});
+  return tmo(b.commit(),9000).then(function(){return{}},function(e){if(e&&(e.code==="timeout"||e.code==="unavailable"))return park();throw e})}
+function outAdd(col,data,tsf,label){return outAll([{col:col,data:data,tsf:tsf,label:label}])}
+function obDoc(i){var o=Object.assign({},i.data);if(i.tsf)o[i.tsf]=firebase.firestore.FieldValue.serverTimestamp();return o}
+/* --- الإرسال --- */
+function oqFlush(){if(!me||isAdmin||!navigator.onLine||oqFlush.b||!oqN())return;oqFlush.b=1;var id=me.uid,F=firebase.firestore.FieldValue,u0=me,sent=0;
+ var end=function(){oqFlush.b=0;oqUI();if(sent&&me===u0&&!oqN())toast("✅ كل اللي كان محفوظ على الموبايل اتبعت")};
+ var drop=function(x){var r=oqGet().filter(function(y,i){return x.id?y.id!==x.id:i>0});oqSet(r);if(x.id)jobDel(x.id);sent++;oqUI()};
+ var den=function(e){return e&&e.code==="permission-denied"};
+ /* اترفض: يا إما اتبعت قبل كده (تمام)، يا إما السيرفر رافضه فعلاً */
+ var was=function(ref,f,e){if(!den(e))throw e;return ref.get().then(function(s){if(!s.exists||!f(s.data()))throw e},function(){throw e})};
+ (function nx(){if(me!==u0||!navigator.onLine){oqFlush.b=0;return}var x=oqGet()[0];if(!x)return ob();
+  if(x.oi&&SYN)x.oi.sk=Math.round((OFFS-(x.oi.of||0))/6e4);
+  var ref=db.collection("att").doc(id+"_"+x.d),o=attData(x),p;
+  if(x.k==="in"){o.ts=F.serverTimestamp();p=ref.set(o).catch(function(e){return was(ref,function(){return true},e)})}
+  else{o.ots=F.serverTimestamp();p=ref.update(o).catch(function(e){if(!den(e)||!o.ooi)throw e;delete o.ooi;return ref.update(o)}).catch(function(e){return was(ref,function(s){return!!s.o},e)})}
+  p.then(function(){drop(x);nx()}).catch(function(e){if(!(den(e)||(e&&e.code==="not-found"))){oqFlush.b=0;return}
+    /* مايضيعش: بيتحول لطلب تصحيح عند الإدارة */
+    var nm2=x.k==="in"?"حضور":"انصراف";db.collection("fixreqs").add({uid:id,name:x.nm||(U[id]||{}).name||me.email,d:x.d,i:x.k==="in"?x.t:"",o:x.k==="out"?x.t:"",reason:"تسجيل "+nm2+" أوفلاين السيرفر رفضه، اتحول لطلب تلقائي",status:"pending",at:F.serverTimestamp()}).then(function(){drop(x);alert("تسجيل "+nm2+" يوم "+x.d+" اتحول لطلب تصحيح عند الإدارة");nx()}).catch(function(){oqFlush.b=0})})})();
+ function ob(){if(me!==u0||!navigator.onLine){oqFlush.b=0;return}var x=obGet().filter(function(y){return!y.err})[0];if(!x)return end();
+  var ref=db.collection(x.col).doc(x.id),rm=function(){obSet(obGet().filter(function(y){return y.id!==x.id}));jobDel(x.id);sent++;oqUI()};
+  ref.set(obDoc(x)).catch(function(e){return was(ref,function(){return true},e)}).then(function(){rm();ob()}).catch(function(e){if(!den(e)){oqFlush.b=0;return}
+    obSet(obGet().map(function(y){if(y.id===x.id)y.err="السيرفر رفضه";return y}));jobDel(x.id);alert("«"+x.label+"» السيرفر رفضه. افتح التفاصيل من الشريط اللي تحت");ob()})}}
+addEventListener("online",function(){setTimeout(function(){oqRec().then(oqFlush)},1500)});setInterval(function(){oqFlush();if(me&&!isAdmin)oqUI()},30000);
+document.addEventListener("visibilitychange",function(){if(document.hidden){if(oqN())bgReg()}else{clkTick();oqRec().then(oqFlush)}});
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.t==="oq")oqRec().then(oqFlush)});
+var _eE9=empExtra;empExtra=function(id){_eE9(id);oqFlush.b=0;cfgL();gpChk();oqRec().then(function(){/* تسجيلات اتحفظت بالنسخة القديمة */var q=oqGet(),c=0;q.forEach(function(x){if(!x.id){x.id="a"+x.ms.toString(36)+x.k;c=1;jobPut(oqJob(x))}});if(c)oqSet(q);oqFlush()})};
+var _aE9=admExtra;admExtra=function(){_aE9();cfgL()};
 
+/* --- الأدمن: مراجعة الأوفلاين --- */
+AS.push("a22");
+document.querySelector(".tabs").insertAdjacentHTML("beforeend",'<button data-t="a22">الأوفلاين</button>');
+$("adm").insertAdjacentHTML("beforeend",'<div id="a22" class="hide"><div class="c sc"><b>تسجيلات أوفلاين محتاجة مراجعتك</b><div class="note">التسجيل اللي وصل في وقته وساعته سليمة بيتحسب لوحده ومابيظهرش هنا. اللي هنا محسوب مؤقتاً بوقت الموبايل لحد ما تراجعه، والشهر مابيتقفلش قبل مراجعته.</div><button class="b s" id="of_all" style="margin:8px 0">قبول الكل</button><table><thead><tr><th>الموظف</th><th>اليوم</th><th>النوع</th><th>وقت الموبايل</th><th>وصل السيرفر</th><th>سبب المراجعة</th><th></th></tr></thead><tbody id="of_p"></tbody></table></div>'+
+'<div class="c" id="of_s"><b>إعدادات الأوفلاين</b><div class="g" style="margin-top:8px"><div><label>يتقبل لوحده لو وصل خلال (دقيقة)</label><input id="of_m" type="number" min="0" max="4320"></div><div><label>لو الـGPS مش شغال من غير نت</label><select id="of_g"><option value="0">ممنوع التسجيل</option><option value="1">يسجل ويستنى المراجعة</option></select></div></div><button class="b" id="of_sv">حفظ الإعدادات</button><div class="note">اكتب 0 لو عاوز كل تسجيل أوفلاين يستنى مراجعتك.</div></div>'+
+'<div class="c sc"><b>سجل الأوفلاين (الشهر الحالي والسابق)</b><table><thead><tr><th>الموظف</th><th>اليوم</th><th>النوع</th><th>وقت الموبايل</th><th>وصل السيرفر</th><th>الحالة</th></tr></thead><tbody id="of_l"></tbody></table></div></div>');
+function drawOff(){if(!vis("a22"))return;var nm=function(a){return esc((U[a.uid]||{}).name||a.name)},kn={in:"حضور",out:"انصراف"},ft=function(t,d){var c=cai(t),x=c.year+"-"+c.month+"-"+c.day;return hmT(t)+(x!==d?' <small class="note">'+x+"</small>":"")},
+  P=offPend().sort(function(a,b){return b.x.t-a.x.t}),L=[];AT.forEach(function(a){offP(a).forEach(function(x){L.push({a:a,x:x})})});L.sort(function(a,b){return b.x.t-a.x.t});
+  $("of_all").style.display=P.length>1?"":"none";
+  $("of_p").innerHTML=P.map(function(z){var a=z.a,x=z.x,c=cai(x.t),sm=c.year+"-"+c.month+"-"+c.day===a.d,v=esc(a.id)+"|"+x.k;return"<tr><td>"+nm(a)+"</td><td>"+esc(a.d)+"</td><td>"+kn[x.k]+"</td><td><b>"+hmT(x.c)+"</b></td><td>"+ft(x.t,a.d)+'</td><td style="white-space:normal;min-width:180px">'+x.why.map(esc).join("<br>")+(x.oi.lo?'<div class="note">آخر اتصال بالسيرفر قبلها: '+esc(fmt({toDate:function(){return new Date(x.oi.lo)}}))+"</div>":"")+'</td><td style="white-space:normal;min-width:170px;line-height:2.6"><button class="b s" data-ofa="'+v+'">✔️ قبول</button> '+(sm?'<button class="b s" data-ofs="'+v+'">احسبه '+hmT(x.t)+"</button> ":"")+'<button class="b s" data-ofe="'+v+'">تعديل الوقت</button> <button class="b s" style="color:var(--bad)" data-ofd="'+v+'">رفض</button></td></tr>'}).join("")||'<tr><td colspan="7">✅ مفيش تسجيلات محتاجة مراجعة</td></tr>';
+  $("of_l").innerHTML=L.slice(0,150).map(function(z){var x=z.x,a=z.a;return"<tr><td>"+nm(a)+"</td><td>"+esc(a.d)+"</td><td>"+kn[x.k]+"</td><td>"+hmT(x.c)+"</td><td>"+ft(x.t,a.d)+"</td><td>"+(x.ck?"✔️ راجعه "+esc(disp(x.ck)):x.why.length?'<span class="tg or">مستني مراجعة</span>':"✅ اتقبل تلقائي")+"</td></tr>"}).join("")||'<tr><td colspan="6">مفيش تسجيلات أوفلاين</td></tr>';
+  $("of_s").style.display=PERM&&PERM.owner?"":"none";if(!$("of_s").contains(document.activeElement)){$("of_m").value=CFG.mins;$("of_g").value=CFG.nogps?"1":"0"}}
+var _oSf=openS;openS=function(k,t){_oSf(k,t);if(k==="a22")drawOff()};
+var _eXf=extraAdm;extraAdm=function(){_eXf();drawOff();var n=offPend().length,e=document.querySelector('.tabs [data-t="a22"]');if(e){if(n)e.setAttribute("data-b",n);else e.removeAttribute("data-b")}};
+$("of_sv").onclick=function(){var m=Math.max(0,Math.min(4320,Math.floor(+$("of_m").value||0))),g=$("of_g").value==="1";db.collection("config").doc("offline").set({mins:m,nogps:g}).then(function(){AUD("إعدادات الأوفلاين",null,"قبول تلقائي خلال "+m+" دقيقة | من غير GPS: "+(g?"يستنى مراجعة":"ممنوع"));alert("اتحفظت الإعدادات")}).catch(function(e){alert("تعذر الحفظ: "+e.message)})};
+function offUpd(a,k,o,act,msg){var old=Object.assign({},a);return db.collection("att").doc(a.id).update(o).then(function(){AUD(act,a.uid,a.d+" | "+(k==="in"?"حضور "+a.i:"انصراف "+a.o),old);if(msg)notify(a.uid,msg,"يوم "+a.d)}).catch(function(e){alert("تعذر التنفيذ: "+e.message)})}
+$("of_all").onclick=function(){var P=offPend();askC("قبول "+P.length+" تسجيل بوقت الموبايل؟",function(){P.forEach(function(z){var o={};o[z.x.k==="in"?"ofk":"ofo"]=me.email;offUpd(z.a,z.x.k,o,"قبول تسجيل أوفلاين")})})};
+document.addEventListener("click",function(ev){var x=ev.target.dataset||{},v=x.ofa||x.ofs||x.ofe||x.ofd;if(!v||!isAdmin)return;var id=v.slice(0,v.lastIndexOf("|")),k=v.slice(v.lastIndexOf("|")+1),i=k==="in",a=AT.filter(function(q){return q.id===id})[0],D=firebase.firestore.FieldValue.delete(),o={};if(!a)return;var P=offP(a).filter(function(q){return q.k===k})[0];if(!P)return;
+  if(x.ofa){o[i?"ofk":"ofo"]=me.email;offUpd(a,k,o,"قبول تسجيل أوفلاين")}
+  if(x.ofs){o[i?"cts":"octs"]=D;o[i?"ofk":"ofo"]=me.email;offUpd(a,k,o,"أوفلاين: اتحسب بوقت السيرفر "+hmT(P.t),(i?"حضورك":"انصرافك")+" الأوفلاين اتحسب الساعة "+hmT(P.t))}
+  if(x.ofe){openS("a2","الحضور");setTimeout(function(){$("ms").value=a.uid;$("md").value=a.d;$("mi").value=a.i||"";$("mo").value=a.o||"";$("mx").checked=!!a.ex;$("mb").textContent="حفظ التعديل";$("a2").scrollIntoView()},500)}
+  if(x.ofd)askC((i?"رفض حضور ":"رفض انصراف ")+((U[a.uid]||{}).name||a.name)+" يوم "+a.d+"؟ "+(i?"سجل اليوم كله هيتشال وهيتحسب غياب لو مفيش بديل.":"الحضور هيفضل والانصراف هيبقى ناقص."),function(){
+    if(i){var old=Object.assign({},a);db.collection("att").doc(a.id).delete().then(function(){AUD("رفض حضور أوفلاين",a.uid,a.d+" | "+a.i+" - "+(a.o||""),old);notify(a.uid,"✖️ اترفض تسجيل حضورك الأوفلاين","يوم "+a.d+" — كلّم الإدارة")}).catch(function(e){alert("تعذر التنفيذ: "+e.message)})}
+    else offUpd(a,k,{o:"",octs:D,ots:D,go:D,ooi:D},"رفض انصراف أوفلاين","✖️ اترفض تسجيل انصرافك الأوفلاين")})});
 
 /* ===== v16: حافز الانتظام 5% + فصل السلف عن الجزاءات + شيت المرتب بشكل الاستمارة ===== */
 var ATT_PCT=5;
