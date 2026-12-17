@@ -1,10 +1,11 @@
-var C="att-v25",SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
+/* اسم الكاش فيه مكان الصفحة، عشان نسخة التجربة ماتلمسش كاش النسخة الأصلية */
+var SP=new URL("./",self.location).pathname,C="att-v26"+(SP==="/"?"":SP),SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
 /* صفحة جاية من تحويل (redirect) المتصفح بيرفض يفتحها من الكاش على بعض الأجهزة، فبنخزن نسخة نضيفة */
 function clean(r){return r&&r.redirected?r.blob().then(function(b){return new Response(b,{status:200,headers:r.headers})}):Promise.resolve(r)}
 function put(q,r){return clean(r).then(function(x){return caches.open(C).then(function(c){return c.put(q,x)})}).catch(function(){})}
 self.addEventListener("install",function(e){e.waitUntil(Promise.all(SHELL.map(function(u){var x=u.indexOf("http")===0;return fetch(new Request(u,x?{mode:"no-cors"}:{cache:"reload"})).then(function(r){if(r.ok||r.type==="opaque")return put(u,r)}).catch(function(){})})).then(function(){return self.skipWaiting()}))});
 /* الكاش القديم مابيتمسحش غير لو الصفحة الجديدة اتخزنت فعلاً */
-self.addEventListener("activate",function(e){e.waitUntil(caches.open(C).then(function(c){return c.match("index.html").then(function(a){return a||c.match("./")})}).then(function(ok){if(!ok)return;return caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==C}).map(function(x){return caches.delete(x)}))})}).then(function(){return self.clients.claim()}))});
+self.addEventListener("activate",function(e){e.waitUntil(caches.open(C).then(function(c){return c.match("index.html").then(function(a){return a||c.match("./")})}).then(function(ok){if(!ok)return;return caches.keys().then(function(k){return Promise.all(k.filter(function(x){if(x===C||x.indexOf("att-")!==0)return false;var sf=x.replace(/^att-v[0-9]+/,"");return sf===(SP==="/"?"":SP)||(sf===""&&SP.indexOf("/test/")<0)}).map(function(x){return caches.delete(x)}))})}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.protocol.indexOf("http")!==0)return;
  if(u.hostname.indexOf("firestore.googleapis.com")>=0||u.hostname.indexOf("identitytoolkit")>=0||u.hostname.indexOf("securetoken")>=0||u.hostname.indexOf("tile.openstreetmap")>=0)return;
  /* ملفات بإصدار ثابت (مكتبات وخطوط): من الكاش من غير نت. صفحة التطبيق: من الكاش فورًا والتحديث في الخلفية. غير كده: الشبكة الأول */
@@ -34,7 +35,7 @@ function sendJ(j,t){var base="projects/"+j.cfg.p+"/databases/(default)/documents
 /* فرق ساعة الموبايل عن السيرفر وقت الإرسال */
 function skew(){var a=Date.now();return fetch("manifest.webmanifest?t="+a,{method:"HEAD",cache:"no-store"}).then(function(r){var d=Date.parse(r.headers.get("date")||"");return isNaN(d)||+r.headers.get("age")>0?null:d+500-(a+Date.now())/2}).catch(function(){return null})}
 function runJ(){return jobs(function(s){return s.getAll()}).then(function(L){L=(L||[]).filter(function(j){return!j.done&&!j.err}).sort(function(a,b){return a.ms-b.ms});if(!L.length)return;
- return usr(L[0].cfg.k).then(function(u){if(!u)return;L=L.filter(function(j){return j.uid===u.uid});var ok=[],t=null,stop={};
+ return usr(L[0].cfg.k).then(function(u){if(!u)return;L=L.filter(function(j){return (j.au||j.uid)===u.uid});var ok=[],t=null,stop={};
   if(!L.length)return;return skew().then(function(k){if(k!=null)L.forEach(function(j){var o=j.data.oi||j.data.ooi;if(o)o.sk=Math.round((k-(o.of||0))/6e4)});return tok(u,L[0].cfg.k)}).then(function(x){t=x;if(!t)return;
    return L.reduce(function(p,j){return p.then(function(){if(stop[j.path])return;
      return sendJ(j,t).then(function(r){if(r.status===401)return tok(u,j.cfg.k,true).then(function(x){if(!x)return r;t=x;return sendJ(j,t)});return r}).then(function(r){
