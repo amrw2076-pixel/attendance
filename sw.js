@@ -1,5 +1,5 @@
 /* اسم الكاش فيه مكان الصفحة، عشان نسخة التجربة ماتلمسش كاش النسخة الأصلية */
-var SP=new URL("./",self.location).pathname,C="att-v30"+(SP==="/"?"":SP),SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
+var SP=new URL("./",self.location).pathname,C="att-v32"+(SP==="/"?"":SP),SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
 /* صفحة جاية من تحويل (redirect) المتصفح بيرفض يفتحها من الكاش على بعض الأجهزة، فبنخزن نسخة نضيفة */
 function clean(r){return r&&r.redirected?r.blob().then(function(b){return new Response(b,{status:200,headers:r.headers})}):Promise.resolve(r)}
 function put(q,r){return clean(r).then(function(x){return caches.open(C).then(function(c){return c.put(q,x)})}).catch(function(){})}
@@ -7,7 +7,9 @@ self.addEventListener("install",function(e){e.waitUntil(Promise.all(SHELL.map(fu
 /* الكاش القديم مابيتمسحش غير لو الصفحة الجديدة اتخزنت فعلاً */
 self.addEventListener("activate",function(e){e.waitUntil(caches.open(C).then(function(c){return c.match("index.html").then(function(a){return a||c.match("./")})}).then(function(ok){if(!ok)return;return caches.keys().then(function(k){return Promise.all(k.filter(function(x){if(x===C||x.indexOf("att-")!==0)return false;var sf=x.replace(/^att-v[0-9]+/,"");return sf===(SP==="/"?"":SP)||(sf===""&&SP.indexOf("/test/")<0)}).map(function(x){return caches.delete(x)}))})}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){var r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.protocol.indexOf("http")!==0)return;
- if(u.hostname.indexOf("firestore.googleapis.com")>=0||u.hostname.indexOf("identitytoolkit")>=0||u.hostname.indexOf("securetoken")>=0||u.hostname.indexOf("tile.openstreetmap")>=0)return;
+ if(u.hostname.indexOf("firestore.googleapis.com")>=0||u.hostname.indexOf("identitytoolkit")>=0||u.hostname.indexOf("securetoken")>=0||u.hostname.indexOf("tile.openstreetmap")>=0||u.hostname.indexOf("open-meteo.com")>=0)return;
+ /* صوت الروبوت: بيتحمل مرة واحدة ويفضل على الموبايل (اسم الملف فيه رقم النسخة، فمابيتحملش تاني مع كل تحديث) */
+ if(u.origin===location.origin&&/\/voice-[mf]-[0-9]+\.js$/.test(u.pathname)){e.respondWith(caches.open("vo8-1").then(function(c){return c.match(r,{ignoreSearch:true}).then(function(m){return m||fetch(r).then(function(res){if(res&&res.ok)c.put(r,res.clone()).catch(function(){});return res})})}).catch(function(){return fetch(r)}));return}
  /* ملفات بإصدار ثابت (مكتبات وخطوط): من الكاش من غير نت. صفحة التطبيق: من الكاش فورًا والتحديث في الخلفية. غير كده: الشبكة الأول */
  var fix=u.hostname==="www.gstatic.com"||u.hostname==="cdn.jsdelivr.net"||u.hostname==="cdnjs.cloudflare.com"||u.hostname==="fonts.gstatic.com"||u.hostname==="fonts.googleapis.com",own=u.origin===location.origin;
  function net(){return fetch(r).then(function(res){if(res&&(res.ok||res.type==="opaque"))e.waitUntil(put(r,res.clone()));return res})}
