@@ -1,5 +1,5 @@
 /* اسم الكاش فيه مكان الصفحة، عشان نسخة التجربة ماتلمسش كاش النسخة الأصلية */
-var SP=new URL("./",self.location).pathname,C="att-v37"+(SP==="/"?"":SP),SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
+var SP=new URL("./",self.location).pathname,C="att-v42"+(SP==="/"?"":SP),SHELL=["./","index.html","manifest.webmanifest","icon-192.png","https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js","https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"];
 /* صفحة جاية من تحويل (redirect) المتصفح بيرفض يفتحها من الكاش على بعض الأجهزة، فبنخزن نسخة نضيفة */
 function clean(r){return r&&r.redirected?r.blob().then(function(b){return new Response(b,{status:200,headers:r.headers})}):Promise.resolve(r)}
 function put(q,r){return clean(r).then(function(x){return caches.open(C).then(function(c){return c.put(q,x)})}).catch(function(){})}
