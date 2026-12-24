@@ -1582,6 +1582,7 @@ function svEmp(id,btn){var oS=ST[id]||{},cm=today().slice(0,7),nx=dAdd(cm+"-28",
   function save(mode){var D={hours:+V("h_")||8,start:V("t_")||"09:00",ded:+V("d_")||0,off:+V("o_"),role:V("ro_"),jt:(V("jt_")||"").trim().slice(0,40),branch:V("br_"),lb:V("lb_")===""?21:+V("lb_"),otm:Math.max(1,+V("om_")||2)},f=mode==="next"?nx:cm;
     if(mode==="all"){D.net=nv;if(oS.nh)D.nh=firebase.firestore.FieldValue.delete()}
     else if(mode){var L=(oS.nh&&oS.nh.length?oS.nh:[{f:"0000-00",n:ov}]).filter(function(e){return e.f<f});L.push({f:f,n:nv});D.nh=L;D.net=mode==="next"?ov:nv}
+    else if(!(ov>0)&&nv>0){D.net=nv}
     hxGo(id,D,function(D){return db.collection("settings").doc(id).set(D,{mergeFields:Object.keys(D)})}).then(function(){Object.keys(ELD).forEach(function(k){if(k.slice(k.indexOf("_")+1)===id)delete ELD[k]});btn.textContent="اتحفظ ✓";AUD("تعديل بيانات موظف",id,"الصافي "+nv+(mode&&mode!=="all"?" من "+f:"")+" | ساعات "+D.hours+" | بداية "+D.start+" | خصومات "+D.ded+hxGo.t,oS);drawAll()}).catch(function(e){if(e&&e.code==="no"){btn.disabled=false;return}alert("تعذر الحفظ: "+e.message)})}
   if(ov>0&&nv!==ov)abxChoose("مرتب "+((U[id]||{}).name||"")+" هيتغير من "+ov+" لـ "+nv+". يبدأ من امتى؟",[["cur","من الشهر الحالي ("+cm+")"],["next","من الشهر الجاي ("+nx+")"],["all","تصحيح رقم غلط (كل الشهور المفتوحة)"]],save);else save("")}
 function printSlips(L,m,tt){$("ps").innerHTML=L.map(function(i){return slip(i,m)}).join("");doPrint(tt)}
